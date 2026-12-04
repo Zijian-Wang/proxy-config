@@ -19,7 +19,6 @@ POLICY_FILES = {
     "AUTO": "shadowrocket-auto.yaml",
     "DIRECT": "shadowrocket-direct.yaml",
     "REJECT": "shadowrocket-reject.yaml",
-    "DSH": "personal-dsh.yaml",
 }
 
 
@@ -43,7 +42,6 @@ def parse_rules(
             raise ValueError(f"{source}:{line_number}: malformed rule: {raw_line}")
         policy = parts[-1]
         # TAILSCALE is Shadowrocket's built-in module, not a portable outbound.
-        # DSH is consumed only by the personal Clash override, which defines it.
         if policy == "TAILSCALE":
             continue
         if policy not in POLICY_FILES:

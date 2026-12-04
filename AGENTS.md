@@ -72,6 +72,3 @@ restarted). Keep test URLs on HTTPS to avoid mihomo's warning.
   下的 `verge.yaml`（`verge_port`）和 `config.yaml`（`port`）。
 - 判断是谁在代理，要看 lsof / 端口 owner / 默认路由，不要只看
   `198.18.0.1` 或 1082 —— 这两个特征都可能来自不同客户端。
-- DSH 远程隧道的出站固定在 Shadowrocket 的 `DSH` 组（`tolerance=10000`，
-  只有节点失效才换），规则在 `source/shadowrocket-custom-rules.list` 顶部。
-  不要改回 AUTO：换节点会静默掐断 cloudflared 的 HTTP/2 长连接（手机 1033）。

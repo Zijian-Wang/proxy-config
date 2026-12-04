@@ -130,8 +130,6 @@ To update the Windows overlay, paste the regenerated script and reactivate the
 profile. For compatibility Merge or Groups changes, refresh those enhancements.
 
 The provider generator skips `TAILSCALE`, Shadowrocket's built-in module.
-`DSH` has a separate provider consumed by the personal override below; the
-existing Clash Verge/NAS enhancements do not reference it.
 
 ## Clash App on Mac, iPhone, and iPad
 
@@ -145,10 +143,9 @@ https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash
 The same script can be used as a Clash Verge Script enhancement. It preserves
 subscription nodes and base routing, adds `Personal-US`, `Personal-JP`, and
 `Personal-TW` region groups, and prepends the shared US/JP/DIRECT rule providers.
-There are currently no personal Taiwan domain rules. DSH tunnel traffic uses
-`Personal-DSH`, a Japan/US group with tolerance 10000 rather than ordinary
-latency switching. Existing connections are not forcibly interrupted on auto
-selection. Region membership depends on subscription node names.
+There are currently no personal Taiwan domain rules. Existing connections are
+not forcibly interrupted on auto selection. Region membership depends on
+subscription node names.
 
 Update the script in the App to receive script changes; rule providers refresh
 daily. Back up **All data** to iCloud after selecting the script so the phone
@@ -217,7 +214,7 @@ keeps its original TW/JP/US-oriented `AUTO` name filter for both AI and general
 fallback; it is a naming heuristic, not a strict geographic check.
 
 Clash checks the AI provider for Gemini, OpenAI/ChatGPT, Grok/xAI, and X
-before the shared US and JP rules. Clash App checks the DSH rules first.
+before the shared US and JP rules.
 In both Clash profiles, the shared region groups specify `REJECT` for zero
 eligible nodes.
 

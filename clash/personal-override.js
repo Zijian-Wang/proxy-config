@@ -3,13 +3,12 @@
 // through scripts/build_clash_rule_providers.py and the remote providers below.
 function main(config) {
   var base = "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/";
-  var names = ["Personal-US", "Personal-JP", "Personal-TW", "Personal-DSH"];
+  var names = ["Personal-US", "Personal-JP", "Personal-TW"];
   var exclude = "特殊|限速|\\[(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\]";
   var regions = [
     "(?i)美[國国]|\\bUSA?\\b|united states|america",
     "(?i)日本|japan|\\bJP\\b",
-    "(?i)台[灣湾]|taiwan|\\bTW\\b",
-    "(?i)日本|japan|\\bJP\\b|美[國国]|\\bUSA?\\b|united states|america"
+    "(?i)台[灣湾]|taiwan|\\bTW\\b"
   ];
   var groups = names.map(function (name, i) {
     return {
@@ -20,17 +19,17 @@ function main(config) {
       "exclude-filter": exclude,
       url: "https://www.gstatic.com/generate_204",
       interval: 300,
-      tolerance: i === 3 ? 10000 : 50,
+      tolerance: 50,
       lazy: false,
       "interrupt-exist-connections": false
     };
   });
   config["proxy-groups"] = groups.concat((config["proxy-groups"] || []).filter(function (g) {
-    return names.indexOf(g.name) === -1;
+    return names.indexOf(g.name) === -1 && g.name !== "Personal-DSH";
   }));
   var providers = config["rule-providers"] || {};
+  delete providers["personal-dsh"];
   [
-    ["personal-dsh", "personal-dsh.yaml"],
     ["personal-us", "shadowrocket-us.yaml"],
     ["personal-jp", "shadowrocket-jp.yaml"],
     ["personal-direct", "shadowrocket-direct.yaml"]
@@ -44,7 +43,6 @@ function main(config) {
   });
   config["rule-providers"] = providers;
   var rules = [
-    "RULE-SET,personal-dsh,Personal-DSH",
     "RULE-SET,personal-us,Personal-US",
     "RULE-SET,personal-jp,Personal-JP",
     "RULE-SET,personal-direct,DIRECT"

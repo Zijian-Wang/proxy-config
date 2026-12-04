@@ -228,7 +228,7 @@ class AIRoutingTests(unittest.TestCase):
             "api.openai.com": ai.SELECTOR,
             "notebooklm.google.com": "US",
             "teams.microsoft.com": "DIRECT",
-            "dsh-wl.risk-os.app": "DSH",
+            "dsh-wl.risk-os.app": "AUTO",
             "aistudio.google.com": "US",
             "us-central1-aiplatform.googleapis.com": "US",
             "api.interactivebrokers.com": "US",
@@ -245,7 +245,7 @@ class AIRoutingTests(unittest.TestCase):
         self.assertIn("AI Platform = select,JP,AUTO,TW,US,select=0,policy-select-name=JP", preview)
         groups = preview.split("[Proxy Group]\n", 1)[1].split("\n[Rule]\n", 1)[0]
         names = re.findall(r"^([^#\s][^=]+?) = ", groups, re.M)
-        self.assertCountEqual(names, ["US", "JP", "TW", "AUTO", "DSH", ai.SELECTOR])
+        self.assertCountEqual(names, ["US", "JP", "TW", "AUTO", ai.SELECTOR])
         self.assertTrue(preview.startswith(shadowrocket.HEADER.rstrip() + "\n\n"))
         regions, _ = ai.regional_filters()
         self.assertIn(f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK}", groups)
@@ -295,7 +295,6 @@ const after = run(optIn, input);
 const extra = 'RULE-SET,personal-ai-platform,AI Platform';
 assert.deepEqual(after.rules.filter((rule) => rule !== extra), before.rules);
 assert.ok(after.rules.indexOf(extra) < after.rules.indexOf('RULE-SET,personal-us,Personal-US'));
-assert.ok(after.rules.indexOf(extra) > after.rules.indexOf('RULE-SET,personal-dsh,Personal-DSH'));
 const fixedUS = after['proxy-groups'].find((group) => group.name === 'Personal-US');
 assert.equal(fixedUS['empty-fallback'], 'REJECT');
 const include = new RegExp(fixedUS.filter.replace(/^\(\?i\)/, ''), 'i');
@@ -328,7 +327,7 @@ for (const [host, group] of Object.entries({
   'us-central1-aiplatform.googleapis.com': 'Personal-US',
   'interactivebrokers.com': 'Personal-US', 'etrade.com': 'Personal-US',
   'fidelity.com': 'DIRECT', 'teams.microsoft.com': 'DIRECT',
-  'dsh-wl.risk-os.app': 'Personal-DSH',
+  'dsh-wl.risk-os.app': 'Subscription Fallback',
   'accounts.google.com': 'Subscription Fallback', 'fallback.example': 'Subscription Fallback',
 })) {
   assert.equal(policy(host), group, host);
@@ -352,6 +351,10 @@ const unchangedGroups = allGroups.slice(2).map((group) => {
 });
 assert.deepEqual(unchangedGroups, before['proxy-groups']);
 const old = structuredClone(input);
+old['proxy-groups'].push({name: 'Personal-DSH', type: 'url-test'});
+old['rule-providers'] = {'personal-dsh': {type: 'http'}};
+old.rules.unshift('RULE-SET,personal-dsh,Personal-DSH');
+assert.deepEqual(run(baseline, old), before);
 for (const name of ['AI Auto', 'AI JP Auto', 'AI TW Auto', 'AI US Auto']) {
   old['proxy-groups'].push({name, type: 'url-test'});
 }
