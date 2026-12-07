@@ -23,6 +23,8 @@ var vergeRoutes = {
   ],
   "ai": [
     "DOMAIN-SUFFIX,gemini.google.com",
+    "DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com",
+    "DOMAIN-SUFFIX,webchannel-robinfrontend-pa.googleapis.com",
     "DOMAIN-SUFFIX,openai.com",
     "DOMAIN-SUFFIX,chatgpt.com",
     "DOMAIN-SUFFIX,oaistatic.com",

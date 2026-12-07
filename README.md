@@ -26,11 +26,11 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
   Codeium/Windsurf, Midjourney) use the shared `JP` policy, which maps to
   `JP-Auto` in Clash. In legacy Clash profiles, Grok/xAI, X, and OpenAI/ChatGPT
   also use Japan and Gemini uses the shared US policy. Shadowrocket and the
-  opt-in Clash profiles send those three services and `gemini.google.com` to
-  `AI Platform`. The Windows overlay sends that same list to the subscription's
-  `🤖 AI平台` group when available. Google AI Studio, the Gemini API used by
-  AI Studio, NotebookLM, Google Labs, Gemini Code Assist, and the listed
-  Vertex AI APIs still use the shared `US` policy. Google sign-in and
+  opt-in Clash profiles send those three services and Gemini's web and app
+  endpoints to `AI Platform`. The Windows overlay sends that list to the
+  subscription's `🤖 AI平台` group when available. Google AI Studio, the Gemini
+  API used by AI Studio, NotebookLM, Google Labs, Gemini Code Assist, and the
+  listed Vertex AI APIs still use the shared `US` policy. Google sign-in and
   static-resource hostnames retain their existing routes.
 - Meta products (Muse/Meta AI, Facebook, Instagram, WhatsApp, Messenger,
   Threads, Quest) use the shared `US` policy. The macOS Muse app also gets a

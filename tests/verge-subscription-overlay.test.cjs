@@ -105,6 +105,8 @@ test("overlays only approved matchers and preserves native groups, providers and
     "r.openai.com": "REJECT",
     "assets.oaistatic.com": "Ads",
     "gemini.google.com": ai,
+    "robinfrontend-pa.googleapis.com": ai,
+    "webchannel-robinfrontend-pa.googleapis.com": ai,
     "api.openai.com": ai,
     "chatgpt.com": ai,
     "grok.com": ai,

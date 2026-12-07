@@ -71,6 +71,8 @@ DOMAIN-SUFFIX,twimg.com,JP
 
 # Legacy US routing for Google AI services. AI-enabled profiles override Gemini.
 DOMAIN-SUFFIX,gemini.google.com,US
+DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,US
+DOMAIN-SUFFIX,webchannel-robinfrontend-pa.googleapis.com,US
 DOMAIN-SUFFIX,aistudio.google.com,US
 DOMAIN-SUFFIX,ai.google.dev,US
 DOMAIN-SUFFIX,generativelanguage.googleapis.com,US

@@ -149,12 +149,19 @@ class AIRoutingTests(unittest.TestCase):
             for policy in ("us", "jp", "direct")
         }
         providers["personal-ai-platform"] = yaml_rules(read("clash/rules/ai-platform.yaml"))
-        self.assertEqual(match_domain(legacy_rules, providers, "gemini.google.com"), "US-Auto")
+        gemini_hosts = (
+            "gemini.google.com",
+            "robinfrontend-pa.googleapis.com",
+            "webchannel-robinfrontend-pa.googleapis.com",
+        )
+        for host in gemini_hosts:
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(legacy_rules, providers, host), "US-Auto")
+                self.assertEqual(match_domain(merged, providers, host), ai.SELECTOR)
         for rule in ai.route_entries():
             domain = rule.split(",")[1]
             self.assertEqual(match_domain(merged, providers, f"api.{domain}"), ai.SELECTOR)
         controls = {
-            "gemini.google.com": ai.SELECTOR,
             "api.openai.com": ai.SELECTOR,
             "notebooklm.google.com": "US-Auto",
             "accounts.google.com": "All-Auto",
@@ -225,7 +232,11 @@ class AIRoutingTests(unittest.TestCase):
         controls = {
             "r.openai.com": "REJECT",
             "gemini.google.com": ai.SELECTOR,
+            "robinfrontend-pa.googleapis.com": ai.SELECTOR,
+            "webchannel-robinfrontend-pa.googleapis.com": ai.SELECTOR,
             "api.openai.com": ai.SELECTOR,
+            "accounts.google.com": "AUTO",
+            "generativelanguage.googleapis.com": "US",
             "notebooklm.google.com": "US",
             "teams.microsoft.com": "DIRECT",
             "dsh-wl.risk-os.app": "AUTO",
