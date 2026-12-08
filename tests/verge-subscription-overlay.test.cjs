@@ -118,7 +118,8 @@ test("overlays only approved matchers and preserves native groups, providers and
     "etrade.com": us,
     "fidelity.com": "DIRECT",
     "similar-schwab.com": "Default",
-    "maxon.net": "DIRECT",
+    "maxon.net": "Default",
+    "id.maxon.net": "Default",
     "teams.microsoft.com": "DIRECT",
     "service.local-services.test": "DIRECT",
     "unrelated.test": "Default",
@@ -181,4 +182,15 @@ test("handles an empty profile and preserves rules from the first fallback onwar
   assert.equal(policy(config, "filecdn.minimax.chat"), "DIRECT");
   assert.equal(policy(config, "unrelated.test"), "Default");
   assert.deepEqual(apply(config).config, config);
+});
+
+
+test("Maxon follows subscription policy instead of a personal DIRECT override", () => {
+  const before = subscription();
+  const nativeRule = "DOMAIN-SUFFIX,maxon.net,International";
+  before.rules.splice(-1, 0, nativeRule);
+  const {config} = apply(before);
+  assert.equal(policy(config, "maxon.net"), "International");
+  assert.equal(policy(config, "id.maxon.net"), "International");
+  assert.deepEqual(config.rules.filter((rule) => rule.includes("maxon.net")), [nativeRule]);
 });

@@ -142,7 +142,7 @@ class AIRoutingTests(unittest.TestCase):
         legacy_rules = yaml_rules(read("clash-remote-merge.yaml"))
         new_rule = "RULE-SET,personal-ai-platform,AI Platform"
         self.assertEqual([rule for rule in merged if rule != new_rule], legacy_rules)
-        self.assertEqual(merged[0], "DOMAIN-SUFFIX,maxon.net,DIRECT")
+        self.assertEqual(merged[0], new_rule)
         self.assertEqual(merged[-1], "MATCH,All-Auto")
         providers = {
             f"personal-shadowrocket-{policy}": yaml_rules(read(f"clash/rules/shadowrocket-{policy}.yaml"))
@@ -172,7 +172,8 @@ class AIRoutingTests(unittest.TestCase):
             "etrade.com": "US-Auto",
             "fidelity.com": "DIRECT",
             "claude.ai": "JP-Auto",
-            "maxon.net": "DIRECT",
+            "maxon.net": "All-Auto",
+            "id.maxon.net": "All-Auto",
             "fallback.example": "All-Auto",
         }
         for domain, policy in controls.items():
