@@ -120,7 +120,7 @@ def verge_subscription_script(ai_rules: list[str]) -> str:
     claimed = set(ai_rules + fixed)
     routes = {
         "fixed": fixed,
-        "first": ["DOMAIN,filecdn.minimax.chat", "DOMAIN-SUFFIX,maxon.net"],
+        "first": ["DOMAIN,filecdn.minimax.chat"],
         "ai": ai_rules,
         "us": [rule for rule in grouped[US] if rule not in claimed],
         "jp": [rule for rule in grouped[JP] if rule not in claimed],

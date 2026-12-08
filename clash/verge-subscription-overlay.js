@@ -18,8 +18,7 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,alpaca.markets"
   ],
   "first": [
-    "DOMAIN,filecdn.minimax.chat",
-    "DOMAIN-SUFFIX,maxon.net"
+    "DOMAIN,filecdn.minimax.chat"
   ],
   "ai": [
     "DOMAIN-SUFFIX,gemini.google.com",
