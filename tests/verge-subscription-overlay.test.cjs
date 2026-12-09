@@ -116,11 +116,14 @@ test("overlays only approved matchers and preserves native groups, providers and
     "chatgpt.com": ai,
     "grok.com": ai,
     "x.com": ai,
-    "accounts.google.com": us,
-    "www.gstatic.com": us,
-    "www.youtube.com": us,
+    "accounts.google.com": ai,
+    "www.gstatic.com": ai,
+    "www.youtube.com": ai,
     "copilot.microsoft.com": ai,
-    "aistudio.google.com": us,
+    "aistudio.google.com": ai,
+    "notebooklm.google.com": ai,
+    "rr1.googlevideo.com": ai,
+    "us-central1-aiplatform.googleapis.com": ai,
     "claude.ai": ai,
     "api.schwab.com": us,
     "etrade.com": us,
@@ -149,7 +152,9 @@ test("missing AI group keeps native AI routing and warns while other local route
   for (const host of ["chatgpt.com", "api.openai.com", "grok.com", "x.com"]) {
     assert.equal(policy(config, host), policy(before, host), host);
   }
-  // The parent Google rule still applies without a native AI selector.
+  // Google still falls back to the fixed US route without a native selector.
+  assert.equal(policy(config, "accounts.google.com"), us);
+  assert.equal(policy(config, "www.youtube.com"), us);
   assert.equal(policy(config, "gemini.google.com"), us);
   assert.equal(policy(config, "api.schwab.com"), us);
   assert.equal(policy(config, "filecdn.minimax.chat"), "DIRECT");
@@ -165,7 +170,7 @@ test("missing fixed exit rejects brokers without selecting another outbound", ()
   assert.equal(policy(config, "api.schwab.com"), "REJECT");
   assert.equal(policy(config, "etrade.com"), "REJECT");
   assert.equal(policy(config, "fidelity.com"), "DIRECT");
-  assert.equal(policy(config, "aistudio.google.com"), "International");
+  assert.equal(policy(config, "aistudio.google.com"), ai);
   assert.equal(policy(config, "chatgpt.com"), ai);
   assert.equal(policy(config, "unrelated.test"), "Default");
   assert.deepEqual(apply(config).config, config);

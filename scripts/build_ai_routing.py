@@ -12,6 +12,7 @@ from build_clash_rule_providers import DEFAULT_SOURCES, ROOT, parse_rules, rende
 
 
 SOURCE = ROOT / "source" / "ai-platform.list"
+SHARED_CUSTOM = DEFAULT_SOURCES[0]
 VERGE_TEMPLATE = ROOT / "scripts" / "verge-subscription-overlay.js.in"
 VERGE_FIXED_US_DOMAINS = [
     "interactivebrokers.com", "ibkr.com", "thinkorswim.com", "schwab.com",
@@ -56,6 +57,22 @@ def route_entries() -> list[str]:
     if not rules or len(rules) != len(set(rules)):
         raise ValueError("AI rules must be nonempty and unique")
     return rules
+
+
+def clash_ai_entries() -> list[str]:
+    """Reuse explicit Shadowrocket selector rules without changing legacy providers."""
+    shared = []
+    for line in SHARED_CUSTOM.read_text(encoding="utf-8").splitlines():
+        legacy, marker, selected = line.partition(" # shadowrocket=")
+        if not marker or selected.strip() != SELECTOR:
+            continue
+        matcher, _, policy = legacy.strip().rpartition(",")
+        if policy not in {US, JP} or not re.fullmatch(
+            r"DOMAIN(?:-SUFFIX|-KEYWORD)?,[-a-z0-9.]+", matcher
+        ):
+            raise ValueError(f"Invalid shared selector rule: {line}")
+        shared.append(matcher)
+    return list(dict.fromkeys(route_entries() + shared))
 
 
 def regional_filters() -> tuple[dict[str, str], str]:
@@ -116,12 +133,13 @@ def verge_subscription_script(ai_rules: list[str]) -> str:
     fixed = [f"DOMAIN-SUFFIX,{name}" for name in VERGE_FIXED_US_DOMAINS]
     if missing := set(fixed).difference(grouped[US]):
         raise ValueError(f"Verge broker rules must use US in the shared rules: {sorted(missing)}")
-    # Without the native AI group, these AI matchers belong to the subscription.
+    # Without the native AI group, keep existing base-AI fallback behavior.
+    # The shared Google additions remain in legacy US rules as a fallback.
     claimed = set(ai_rules + fixed)
     routes = {
         "fixed": fixed,
         "first": ["DOMAIN,filecdn.minimax.chat"],
-        "ai": ai_rules,
+        "ai": clash_ai_entries(),
         "us": [rule for rule in grouped[US] if rule not in claimed],
         "jp": [rule for rule in grouped[JP] if rule not in claimed],
         "direct": grouped["DIRECT"],
@@ -211,7 +229,7 @@ def main() -> None:
     entries = route_entries()
     outputs = {
         "clash/verge-subscription-overlay.js": verge_subscription_script(entries),
-        "clash/rules/ai-platform.yaml": render_provider([SOURCE], SELECTOR, entries),
+        "clash/rules/ai-platform.yaml": render_provider([SOURCE, SHARED_CUSTOM], SELECTOR, clash_ai_entries()),
         "clash-ai-merge.yaml": verge_merge((ROOT / "clash-remote-merge.yaml").read_text(encoding="utf-8")),
         "clash-ai-groups.yaml": verge_groups((ROOT / "clash-remote-groups.yaml").read_text(encoding="utf-8")),
         "clash/personal-ai-override.js": clash_app_script((ROOT / "clash/personal-override.js").read_text(encoding="utf-8")),
