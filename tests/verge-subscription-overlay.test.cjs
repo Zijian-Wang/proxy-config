@@ -89,7 +89,12 @@ test("overlays only approved matchers and preserves native groups, providers and
   const before = subscription();
   const {config, warnings} = apply(before);
   assert.deepEqual(warnings, []);
-  assert.deepEqual({...config, rules: before.rules}, before);
+  const native = before["proxy-groups"].find((group) => group.name === ai);
+  const selected = config["proxy-groups"].find((group) => group.name === ai);
+  assert.deepEqual(selected, {...native, proxies: [us, ...native.proxies], "default-selected": us});
+  assert.deepEqual({...config, rules: before.rules, "proxy-groups": config["proxy-groups"].map(
+    (group) => group.name === ai ? native : group
+  )}, before);
   assert.deepEqual(config.rules.filter((rule) => before.rules.includes(rule)), [...guards, ...tail]);
   assert.deepEqual(config.rules.slice(0, guards.length), guards);
   assert.equal(config.rules[guards.length], "DOMAIN,filecdn.minimax.chat,DIRECT");
@@ -111,9 +116,12 @@ test("overlays only approved matchers and preserves native groups, providers and
     "chatgpt.com": ai,
     "grok.com": ai,
     "x.com": ai,
-    "accounts.google.com": "International",
+    "accounts.google.com": us,
+    "www.gstatic.com": us,
+    "www.youtube.com": us,
+    "copilot.microsoft.com": ai,
     "aistudio.google.com": us,
-    "claude.ai": jp,
+    "claude.ai": ai,
     "api.schwab.com": us,
     "etrade.com": us,
     "fidelity.com": "DIRECT",
@@ -138,9 +146,11 @@ test("missing AI group keeps native AI routing and warns while other local route
   assert.match(warnings[0], /AI平台 is missing/);
   assert.deepEqual(config["proxy-groups"], before["proxy-groups"]);
   assert.ok(config.rules.includes("DOMAIN-SUFFIX,chatgpt.com,International"));
-  for (const host of ["gemini.google.com", "chatgpt.com", "api.openai.com", "grok.com", "x.com"]) {
+  for (const host of ["chatgpt.com", "api.openai.com", "grok.com", "x.com"]) {
     assert.equal(policy(config, host), policy(before, host), host);
   }
+  // The parent Google rule still applies without a native AI selector.
+  assert.equal(policy(config, "gemini.google.com"), us);
   assert.equal(policy(config, "api.schwab.com"), us);
   assert.equal(policy(config, "filecdn.minimax.chat"), "DIRECT");
   assert.deepEqual(apply(config).config, config);

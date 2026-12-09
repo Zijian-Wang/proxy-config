@@ -117,7 +117,7 @@ def ai_groups() -> str:
         f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK},"
         "interval=1800,timeout=5,tolerance=120\n\n"
         "# Reuse the normal regional groups and the existing AUTO group.\n"
-        f"{ai.SELECTOR} = select,JP,AUTO,TW,US,select=0,policy-select-name=JP"
+        f"{ai.SELECTOR} = select,US,JP,AUTO,TW,select=0,policy-select-name=US"
     )
 
 
@@ -133,7 +133,7 @@ def custom_rules_with_ai(custom: str, upstream: str) -> str:
     ).replace(
         "# Other AI tools (Grok, Perplexity, Poe, Copilot, Cursor, etc.) prefer Japan.\n"
         "# OpenAI also uses Japan in legacy Clash profiles.",
-        "# Other AI tools prefer Japan. Grok uses AI Platform.",
+        "# AI tools use AI Platform (US by default).",
     )
     custom_lines = custom.splitlines()
     routed = set()

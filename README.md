@@ -22,16 +22,14 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
   in both clients. The rules cover the Teams Worldwide endpoint sets 11 and 12
   and Microsoft's commercial-cloud streaming domains. See [Teams endpoints](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide#microsoft-teams)
   and [Teams proxy guidance](https://learn.microsoft.com/en-us/microsoftteams/proxy-servers-for-skype-for-business-online#recommendation-for-teams-events-optimized-for-large-audiences-and-teams-view-only-meetings).
-- Claude/Anthropic and other AI tools (Perplexity, Poe, Copilot, Cursor,
-  Codeium/Windsurf, Midjourney) use the shared `JP` policy, which maps to
-  `JP-Auto` in Clash. In legacy Clash profiles, Grok/xAI, X, and OpenAI/ChatGPT
-  also use Japan and Gemini uses the shared US policy. Shadowrocket and the
-  opt-in Clash profiles send those three services and Gemini's web and app
-  endpoints to `AI Platform`. The Windows overlay sends that list to the
-  subscription's `🤖 AI平台` group when available. Google AI Studio, the Gemini
-  API used by AI Studio, NotebookLM, Google Labs, Gemini Code Assist, and the
-  listed Vertex AI APIs still use the shared `US` policy. Google sign-in and
-  static-resource hostnames retain their existing routes.
+- Google login, APIs, static resources, YouTube and the non-Gemini-web Google AI
+  endpoints use the US group. Gemini web/app, ChatGPT, Claude, other listed AI
+  tools, and X/Grok use the AI selector (US by default); Japan, Taiwan and
+  automatic selection remain available in the opt-in profiles.
+  The Windows overlay uses the subscription’s existing AI selector
+  and puts `US-Auto` first without changing other groups or the fallback.
+  An existing saved choice can be changed under Proxies. Bare legacy
+  compatibility profiles keep their original AI/X partition.
 - Meta products (Muse/Meta AI, Facebook, Instagram, WhatsApp, Messenger,
   Threads, Quest) use the shared `US` policy. The macOS Muse app also gets a
   `PROCESS-NAME,Muse` fallback, so endpoints outside the listed domains still
@@ -54,7 +52,9 @@ It keeps the subscription's groups, rule providers, and fallback such as
 rules. Only unprotected rules with an identical matcher and options are
 replaced. All other subscription rules keep their relative order.
 
-1. Test on a local copy of the subscription first. Back up any current
+1. Test on a local copy of the subscription first. Keep a verified US-only
+   `US-Auto` group if the subscription lacks it, for example from the repository
+   Groups enhancement. Back up any current
    enhancements and remove the old personal snippets from **Global Extend
    Config** and the profile's **Extend Config** (Merge). In **Edit Proxy
    Groups**, remove the old personal `prepend` / `append` entries. Also clear
@@ -72,11 +72,13 @@ replaced. All other subscription rules keep their relative order.
 4. On Windows with TUN on, verify new connections for
    `filecdn.minimax.chat` → `DIRECT`, Gemini and ChatGPT → `🤖 AI平台`,
    a non-Fidelity broker → `US-Auto`, and Fidelity → `DIRECT`.
-   Change the AI group's selection in **Proxies** and check a new connection.
+   Confirm the AI group's effective selection is **US-Auto** in **Proxies**
+   and check a new connection.
    Confirm the approved US exit and existing LAN/ad routing before switching
    your regular profile.
 
-If `🤖 AI平台` is missing, the AI entries use the subscription's own routing.
+If `🤖 AI平台` is missing, AI entries use the subscription's own routing except
+where an explicit parent rule applies, such as the fixed US Google route.
 If `US-Auto` is missing, the script inserts `REJECT` for the fixed broker
 domains and skips other personal US rules. Without `JP-Auto`, the personal JP
 rules use subscription routing. These checks use exact group names and do

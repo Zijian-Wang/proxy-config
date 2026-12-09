@@ -25,8 +25,8 @@ TW = "TW"
 US = "US"
 VERGE_REGIONAL = "JP-TW-US-Auto"
 APP_REGIONAL = "Personal-JP-TW-US-Auto"
-VERGE_CHOICES = ["JP-Auto", VERGE_REGIONAL, "TW-Auto", "US-Auto"]
-APP_CHOICES = ["Personal-JP", APP_REGIONAL, "Personal-TW", "Personal-US"]
+VERGE_CHOICES = ["US-Auto", "JP-Auto", VERGE_REGIONAL, "TW-Auto"]
+APP_CHOICES = ["Personal-US", "Personal-JP", APP_REGIONAL, "Personal-TW"]
 CHECK = "https://www.gstatic.com/generate_204"
 EXCLUDED_NODES = r"特殊|限速|\[\s*(?:[x×]\s*)?(?:[5-9]|\d\d+)(?:\.\d+)?\s*(?:[x×倍])?\s*\]"
 OTHER_REGIONS = (
@@ -50,7 +50,7 @@ def route_entries() -> list[str]:
         rule = line.split("#", 1)[0].strip()
         if not rule:
             continue
-        if not re.fullmatch(r"DOMAIN-SUFFIX,[a-z0-9]+(?:[.-][a-z0-9]+)+", rule):
+        if not re.fullmatch(r"DOMAIN(?:-SUFFIX)?,[a-z0-9]+(?:[.-][a-z0-9]+)+", rule):
             raise ValueError(f"Invalid AI domain suffix rule: {rule}")
         rules.append(rule)
     if not rules or len(rules) != len(set(rules)):

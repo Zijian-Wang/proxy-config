@@ -69,12 +69,12 @@ function main(config) {
       "name": "AI Platform",
       "type": "select",
       "proxies": [
+        "Personal-US",
         "Personal-JP",
         "Personal-JP-TW-US-Auto",
-        "Personal-TW",
-        "Personal-US"
+        "Personal-TW"
       ],
-      "default-selected": "Personal-JP",
+      "default-selected": "Personal-US",
       "empty-fallback": "REJECT"
     },
     {

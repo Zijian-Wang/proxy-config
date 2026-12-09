@@ -83,8 +83,8 @@ class AIRoutingTests(unittest.TestCase):
 
     def test_ai_reuses_region_groups_and_configures_empty_fallback(self) -> None:
         for app, choices, expected_new in [
-            (False, ["JP-Auto", "JP-TW-US-Auto", "TW-Auto", "US-Auto"], ["JP-TW-US-Auto", "TW-Auto"]),
-            (True, ["Personal-JP", "Personal-JP-TW-US-Auto", "Personal-TW", "Personal-US"],
+            (False, ["US-Auto", "JP-Auto", "JP-TW-US-Auto", "TW-Auto"], ["JP-TW-US-Auto", "TW-Auto"]),
+            (True, ["Personal-US", "Personal-JP", "Personal-JP-TW-US-Auto", "Personal-TW"],
              ["Personal-JP-TW-US-Auto"]),
         ]:
             selector, *new_groups = ai.mihomo_groups(app=app)
@@ -159,19 +159,20 @@ class AIRoutingTests(unittest.TestCase):
                 self.assertEqual(match_domain(legacy_rules, providers, host), "US-Auto")
                 self.assertEqual(match_domain(merged, providers, host), ai.SELECTOR)
         for rule in ai.route_entries():
-            domain = rule.split(",")[1]
-            self.assertEqual(match_domain(merged, providers, f"api.{domain}"), ai.SELECTOR)
+            kind, domain = rule.split(",")
+            host = domain if kind == "DOMAIN" else f"api.{domain}"
+            self.assertEqual(match_domain(merged, providers, host), ai.SELECTOR)
         controls = {
             "api.openai.com": ai.SELECTOR,
             "notebooklm.google.com": "US-Auto",
-            "accounts.google.com": "All-Auto",
+            "accounts.google.com": "US-Auto",
             "teams.microsoft.com": "DIRECT",
             "aistudio.google.com": "US-Auto",
             "us-central1-aiplatform.googleapis.com": "US-Auto",
             "api.interactivebrokers.com": "US-Auto",
             "etrade.com": "US-Auto",
             "fidelity.com": "DIRECT",
-            "claude.ai": "JP-Auto",
+            "claude.ai": ai.SELECTOR,
             "maxon.net": "All-Auto",
             "id.maxon.net": "All-Auto",
             "fallback.example": "All-Auto",
@@ -228,7 +229,8 @@ class AIRoutingTests(unittest.TestCase):
         preview = read("shadowrocket.conf")
         rules = preview.split("[Rule]\n")[1].split("[Host]\n")[0].splitlines()
         for entry in ai.route_entries():
-            host = "api." + entry.split(",")[1]
+            kind, domain = entry.split(",")
+            host = domain if kind == "DOMAIN" else f"api.{domain}"
             self.assertEqual(match_domain(rules, {}, host), ai.SELECTOR)
         controls = {
             "r.openai.com": "REJECT",
@@ -236,7 +238,7 @@ class AIRoutingTests(unittest.TestCase):
             "robinfrontend-pa.googleapis.com": ai.SELECTOR,
             "webchannel-robinfrontend-pa.googleapis.com": ai.SELECTOR,
             "api.openai.com": ai.SELECTOR,
-            "accounts.google.com": "AUTO",
+            "accounts.google.com": "US",
             "generativelanguage.googleapis.com": "US",
             "notebooklm.google.com": "US",
             "teams.microsoft.com": "DIRECT",
@@ -247,14 +249,14 @@ class AIRoutingTests(unittest.TestCase):
             "api.schwabapi.com": "US",
             "etrade.com": "AUTO",  # Legacy Shadowrocket does not use the Clash-only broker rules.
             "api.fidelity.com": "DIRECT",
-            "claude.ai": "JP",
+            "claude.ai": ai.SELECTOR,
             "agent.example": "AUTO",
         }
         for host, policy in controls.items():
             with self.subTest(host=host):
                 self.assertEqual(match_domain(rules, {}, host), policy)
         self.assertEqual([line for line in rules if line.startswith("FINAL,")], ["FINAL,AUTO"])
-        self.assertIn("AI Platform = select,JP,AUTO,TW,US,select=0,policy-select-name=JP", preview)
+        self.assertIn("AI Platform = select,US,JP,AUTO,TW,select=0,policy-select-name=US", preview)
         groups = preview.split("[Proxy Group]\n", 1)[1].split("\n[Rule]\n", 1)[0]
         names = re.findall(r"^([^#\s][^=]+?) = ", groups, re.M)
         self.assertCountEqual(names, ["US", "JP", "TW", "AUTO", ai.SELECTOR])
@@ -340,15 +342,15 @@ for (const [host, group] of Object.entries({
   'interactivebrokers.com': 'Personal-US', 'etrade.com': 'Personal-US',
   'fidelity.com': 'DIRECT', 'teams.microsoft.com': 'DIRECT',
   'dsh-wl.risk-os.app': 'Subscription Fallback',
-  'accounts.google.com': 'Subscription Fallback', 'fallback.example': 'Subscription Fallback',
+  'accounts.google.com': 'Personal-US', 'fallback.example': 'Subscription Fallback',
 })) {
   assert.equal(policy(host), group, host);
 }
 const allGroups = after['proxy-groups'];
 const selector = allGroups[0];
 assert.equal(selector.name, 'AI Platform');
-assert.equal(selector['default-selected'], 'Personal-JP');
-assert.deepEqual(selector.proxies, ['Personal-JP', 'Personal-JP-TW-US-Auto', 'Personal-TW', 'Personal-US']);
+assert.equal(selector['default-selected'], 'Personal-US');
+assert.deepEqual(selector.proxies, ['Personal-US', 'Personal-JP', 'Personal-JP-TW-US-Auto', 'Personal-TW']);
 assert.deepEqual(allGroups.slice(0, 2).map(group => group.name), ['AI Platform', 'Personal-JP-TW-US-Auto']);
 for (const name of selector.proxies) {
   const members = allGroups.filter(group => group.name === name);
