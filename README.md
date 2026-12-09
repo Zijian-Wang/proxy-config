@@ -22,10 +22,12 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
   in both clients. The rules cover the Teams Worldwide endpoint sets 11 and 12
   and Microsoft's commercial-cloud streaming domains. See [Teams endpoints](https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges?view=o365-worldwide#microsoft-teams)
   and [Teams proxy guidance](https://learn.microsoft.com/en-us/microsoftteams/proxy-servers-for-skype-for-business-online#recommendation-for-teams-events-optimized-for-large-audiences-and-teams-view-only-meetings).
-- Google login, APIs, static resources, YouTube and the non-Gemini-web Google AI
-  endpoints use the US group. Gemini web/app, ChatGPT, Claude, other listed AI
-  tools, and X/Grok use the AI selector (US by default); Japan, Taiwan and
-  automatic selection remain available in the opt-in profiles.
+- In Shadowrocket, Google sign-in, APIs, static resources, YouTube, Gemini,
+  AI Studio, Vertex AI, and NotebookLM use `AI Platform`, along with ChatGPT,
+  Claude, other listed AI tools, and X/Grok.
+- In Clash, the shared Google rules use the US groups. The AI profiles route
+  Gemini web/app, ChatGPT, Claude, other listed AI tools, and X/Grok through
+  the AI selector, with US, Japan, Taiwan, and automatic options.
   The Windows overlay uses the subscription’s existing AI selector
   and puts `US-Auto` first without changing other groups or the fallback.
   An existing saved choice can be changed under Proxies. Bare legacy
@@ -156,6 +158,9 @@ Tailscale module is not transferred by this script.
 
 ## Shadowrocket
 
+General proxy rules and `FINAL,PROXY` use the node selected on Shadowrocket's
+home screen. Set Global Routing to Config to apply the routing rules.
+
 After this repo is pushed to GitHub, the workflow generates:
 
 ```text
@@ -196,23 +201,21 @@ The config URL and QR destination do not change.
 | Clash Verge Rev on Windows | Subscription overlay with `🤖 AI平台` | Original subscription fallback |
 | Clash Verge Rev compatibility setup | Opt-in: `clash-ai-merge.yaml` and `clash-ai-groups.yaml` | `MATCH,All-Auto` |
 | Clash App | Opt-in: `clash/personal-ai-override.js` with the subscription's original rule scheme | Subscription rules and fallback |
-| Shadowrocket | [`shadowrocket.conf`](shadowrocket.conf), existing URL and QR | `FINAL,AUTO` |
+| Shadowrocket | [`shadowrocket.conf`](shadowrocket.conf), existing URL and QR | `FINAL,PROXY` |
 
-The repository-managed `AI Platform` defaults to Japan and uses the following
-regional groups. The Windows overlay uses the subscription's existing selector
-and its current selection.
+`AI Platform` defaults to the US in the Clash compatibility profiles and to
+`PROXY` in Shadowrocket. The Windows overlay uses the subscription's existing
+selector and its current selection.
 
-| Client | Japan (default) | Three-region auto | Taiwan | United States |
+| Client | Japan | Three-region auto or selected node | Taiwan | United States |
 | --- | --- | --- | --- | --- |
 | Clash Verge Rev compatibility setup | `JP-Auto` | `JP-TW-US-Auto` | `TW-Auto` | `US-Auto` |
 | Clash App | `Personal-JP` | `Personal-JP-TW-US-Auto` | `Personal-TW` | `Personal-US` |
-| Shadowrocket | `JP` | existing `AUTO` | `TW` | `US` |
+| Shadowrocket | `JP` | `PROXY` (home screen selection) | `TW` | `US` |
 
 The new Clash auto groups use node names to match Japan, Taiwan, and US,
 excluding recognized mixed-region names, special and rate-limited nodes, and
-high-multiplier nodes. Verge's all-region `All-Auto` is unchanged. Shadowrocket
-keeps its original TW/JP/US-oriented `AUTO` name filter for both AI and general
-fallback; it is a naming heuristic, not a strict geographic check.
+high-multiplier nodes. Verge's all-region `All-Auto` is unchanged.
 
 Clash checks the AI provider for Gemini, OpenAI/ChatGPT, Grok/xAI, and X
 before the shared US and JP rules.
@@ -262,10 +265,10 @@ The existing [`shadowrocket.conf`](shadowrocket.conf) URL and QR code now carry
 the routing change without a new import. No node subscription change is needed.
 
 The config contains public routing rules and groups, not servers, login
-details, subscription links, or authenticated modules. Gemini,
-OpenAI/ChatGPT, Grok, and X use `AI Platform`. The narrower `r.openai.com`
-rejection, existing broker routes (including Fidelity `DIRECT`), and
-`FINAL,AUTO` stay in place.
+details, subscription links, or authenticated modules. The narrower
+`r.openai.com` rejection and broker routes (including Fidelity `DIRECT`) still
+apply. After refreshing, check the saved `AI Platform` selection. Choose
+`PROXY` to route Google and AI traffic through the home screen node.
 
 **Not validated on iOS.** Shadowrocket now uses the normal groups without an
 explicit `REJECT` member. Its behavior when no node name matches is not verified;

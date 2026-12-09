@@ -69,39 +69,38 @@ DOMAIN-SUFFIX,twitter.com,JP
 DOMAIN-SUFFIX,t.co,JP
 DOMAIN-SUFFIX,twimg.com,JP
 
-# Legacy US routing for Google AI services. AI-enabled profiles override Gemini.
-DOMAIN-SUFFIX,gemini.google.com,US
-DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,US
-DOMAIN-SUFFIX,webchannel-robinfrontend-pa.googleapis.com,US
-DOMAIN-SUFFIX,aistudio.google.com,US
-DOMAIN-SUFFIX,ai.google.dev,US
-DOMAIN-SUFFIX,generativelanguage.googleapis.com,US
-DOMAIN-SUFFIX,notebooklm.google.com,US
-DOMAIN-SUFFIX,labs.google,US
-DOMAIN-SUFFIX,cloudaicompanion.googleapis.com,US
-DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,US
+# Google AI services.
+DOMAIN-SUFFIX,gemini.google.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,webchannel-robinfrontend-pa.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,aistudio.google.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,ai.google.dev,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,generativelanguage.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,notebooklm.google.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,labs.google,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,cloudaicompanion.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,US # shadowrocket=AI Platform
 
-# Vertex AI global, standard regional, and US multi-region public APIs.
-# Keep Google sign-in, APIs, static assets and YouTube on the same US exit.
-DOMAIN-SUFFIX,google.com,US
-DOMAIN-SUFFIX,googleapis.com,US
-DOMAIN-SUFFIX,gstatic.com,US
-DOMAIN-SUFFIX,googleusercontent.com,US
-DOMAIN-SUFFIX,googlevideo.com,US
-DOMAIN-SUFFIX,google.dev,US
-DOMAIN-SUFFIX,google.com.hk,US
-DOMAIN-SUFFIX,google.co.jp,US
-DOMAIN-SUFFIX,g.co,US
-DOMAIN-SUFFIX,goo.gl,US
-DOMAIN-SUFFIX,youtube.com,US
-DOMAIN-SUFFIX,youtu.be,US
-DOMAIN-SUFFIX,ytimg.com,US
-DOMAIN-SUFFIX,youtube-nocookie.com,US
+# Google sign-in, APIs, static assets and YouTube share an exit with Google AI.
+DOMAIN-SUFFIX,google.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,gstatic.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,googleusercontent.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,googlevideo.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,google.dev,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,google.com.hk,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,google.co.jp,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,g.co,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,goo.gl,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,youtube.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,youtu.be,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,ytimg.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,youtube-nocookie.com,US # shadowrocket=AI Platform
 
 # Vertex AI endpoints are shared by Gemini and other Vertex AI services.
-DOMAIN-SUFFIX,aiplatform.googleapis.com,US
-DOMAIN-KEYWORD,-aiplatform.googleapis.com,US
-DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,US
+DOMAIN-SUFFIX,aiplatform.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-KEYWORD,-aiplatform.googleapis.com,US # shadowrocket=AI Platform
+DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com,US # shadowrocket=AI Platform
 
 # Claude / Anthropic use Japan nodes.
 DOMAIN-SUFFIX,claude.ai,JP

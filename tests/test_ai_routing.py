@@ -216,14 +216,19 @@ class AIRoutingTests(unittest.TestCase):
     def test_shadowrocket_fixture_normalizes_and_preserves_narrower_rules(self) -> None:
         fixture = (
             "[Rule]\nDOMAIN-SUFFIX,r.openai.com,Reject\n"
-            "DOMAIN-SUFFIX,example.com,Proxy\nFINAL,Proxy\n[MITM]\nhostname =\n"
+            "DOMAIN-SUFFIX,example.com,Proxy\n"
+            "DOMAIN,auto,AUTO\n"
+            "IP-CIDR,203.0.113.0/24,proxy,no-resolve\n"
+            "FINAL,Proxy\n[MITM]\nhostname =\n"
         )
         rendered = shadowrocket.build(fixture, shadowrocket.DEFAULT_SOURCE_URL)
         rules = rendered.split("[Rule]\n")[1].split("[Host]\n")[0].splitlines()
         self.assertEqual(match_domain(rules, {}, "r.openai.com"), "REJECT")
         self.assertEqual(match_domain(rules, {}, "api.openai.com"), ai.SELECTOR)
-        self.assertEqual(match_domain(rules, {}, "api.example.com"), "AUTO")
-        self.assertEqual(match_domain(rules, {}, "fallback.example"), "AUTO")
+        self.assertEqual(match_domain(rules, {}, "api.example.com"), "PROXY")
+        self.assertEqual(match_domain(rules, {}, "fallback.example"), "PROXY")
+        self.assertIn("DOMAIN,auto,PROXY", rules)
+        self.assertIn("IP-CIDR,203.0.113.0/24,PROXY,no-resolve", rules)
 
     def test_canonical_shadowrocket_routing(self) -> None:
         preview = read("shadowrocket.conf")
@@ -238,28 +243,33 @@ class AIRoutingTests(unittest.TestCase):
             "robinfrontend-pa.googleapis.com": ai.SELECTOR,
             "webchannel-robinfrontend-pa.googleapis.com": ai.SELECTOR,
             "api.openai.com": ai.SELECTOR,
-            "accounts.google.com": "US",
-            "generativelanguage.googleapis.com": "US",
-            "notebooklm.google.com": "US",
+            "accounts.google.com": ai.SELECTOR,
+            "generativelanguage.googleapis.com": ai.SELECTOR,
+            "notebooklm.google.com": ai.SELECTOR,
+            "ssl.gstatic.com": ai.SELECTOR,
+            "lh3.googleusercontent.com": ai.SELECTOR,
+            "www.youtube.com": ai.SELECTOR,
+            "rr1.googlevideo.com": ai.SELECTOR,
+            "www.doubleclick.net": "REJECT",
             "teams.microsoft.com": "DIRECT",
-            "dsh-wl.risk-os.app": "AUTO",
-            "aistudio.google.com": "US",
-            "us-central1-aiplatform.googleapis.com": "US",
+            "dsh-wl.risk-os.app": "PROXY",
+            "aistudio.google.com": ai.SELECTOR,
+            "us-central1-aiplatform.googleapis.com": ai.SELECTOR,
             "api.interactivebrokers.com": "US",
             "api.schwabapi.com": "US",
-            "etrade.com": "AUTO",  # Legacy Shadowrocket does not use the Clash-only broker rules.
+            "etrade.com": "PROXY",  # Legacy Shadowrocket does not use the Clash-only broker rules.
             "api.fidelity.com": "DIRECT",
             "claude.ai": ai.SELECTOR,
-            "agent.example": "AUTO",
+            "agent.example": "PROXY",
         }
         for host, policy in controls.items():
             with self.subTest(host=host):
                 self.assertEqual(match_domain(rules, {}, host), policy)
-        self.assertEqual([line for line in rules if line.startswith("FINAL,")], ["FINAL,AUTO"])
-        self.assertIn("AI Platform = select,US,JP,AUTO,TW,select=0,policy-select-name=US", preview)
+        self.assertEqual([line for line in rules if line.startswith("FINAL,")], ["FINAL,PROXY"])
+        self.assertIn("AI Platform = select,PROXY,US,JP,TW,select=0,policy-select-name=PROXY", preview)
         groups = preview.split("[Proxy Group]\n", 1)[1].split("\n[Rule]\n", 1)[0]
         names = re.findall(r"^([^#\s][^=]+?) = ", groups, re.M)
-        self.assertCountEqual(names, ["US", "JP", "TW", "AUTO", ai.SELECTOR])
+        self.assertCountEqual(names, ["US", "JP", "TW", ai.SELECTOR])
         self.assertTrue(preview.startswith(shadowrocket.HEADER.rstrip() + "\n\n"))
         regions, _ = ai.regional_filters()
         self.assertIn(f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK}", groups)
@@ -273,16 +283,16 @@ class AIRoutingTests(unittest.TestCase):
             ("# password=SYNTHETIC\n", shadowrocket.DEFAULT_SOURCE_URL),
             ("", "https://example.invalid/?token=SYNTHETIC"),
             ("", "https://account:SYNTHETIC@example.invalid/file"),
-            ("FINAL,AUTO\n", shadowrocket.DEFAULT_SOURCE_URL),
+            ("FINAL,PROXY\n", shadowrocket.DEFAULT_SOURCE_URL),
         ]
         for prefix, source in unsafe:
             with self.subTest(prefix=prefix, source=source):
                 with self.assertRaises(ValueError):
-                    shadowrocket.build(f"[Rule]\n{prefix}FINAL,AUTO\n", source)
+                    shadowrocket.build(f"[Rule]\n{prefix}FINAL,PROXY\n", source)
 
         # A pre-rule device section must never be emitted; only its rule block
         # is read, and our [Proxy] section comes from the repository template.
-        synthetic = "[Proxy]\nprivate-node = ss,127.0.0.1,1234\n[Rule]\nFINAL,AUTO\n"
+        synthetic = "[Proxy]\nprivate-node = ss,127.0.0.1,1234\n[Rule]\nFINAL,PROXY\n"
         self.assertNotIn("private-node", shadowrocket.build(synthetic, shadowrocket.DEFAULT_SOURCE_URL))
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required for script behavior")

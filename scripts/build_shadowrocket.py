@@ -40,7 +40,6 @@ private-ip-answer = true
 # No commas inside the regex (e.g. {2,}): Shadowrocket splits group parameters on commas.
 US = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(美国|美國|US|USA|United States|America),url=https://www.gstatic.com/generate_204,interval=1800,timeout=5,tolerance=120
 JP = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(日本|Japan|JP),url=https://www.gstatic.com/generate_204,interval=1800,timeout=5,tolerance=120
-AUTO = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(台|台湾|台灣|Taiwan|TW|日本|Japan|JP|美国|美國|US|USA|United States|America),url=https://www.gstatic.com/generate_204,interval=1800,timeout=5,tolerance=120
 """
 
 FOOTER = """[Host]
@@ -93,17 +92,20 @@ def normalize_rule_line(line: str) -> str:
 
     line = re.sub(r"\s+#.*$", "", line).rstrip()
     mappings = {
-        "Proxy": "AUTO",
-        "proxy": "AUTO",
-        "PROXY": "AUTO",
+        "Proxy": "PROXY",
+        "proxy": "PROXY",
+        "AUTO": "PROXY",
         "Reject": "REJECT",
         "reject": "REJECT",
         "Direct": "DIRECT",
         "direct": "DIRECT",
     }
-    for old, new in mappings.items():
-        line = re.sub(rf"(?<=,){re.escape(old)}(?=,|$)", new, line)
-    return line
+    fields = line.split(",")
+    policy_index = 1 if fields[0] == "FINAL" else 2
+    if len(fields) > policy_index:
+        policy = fields[policy_index]
+        fields[policy_index] = mappings.get(policy, policy)
+    return ",".join(fields)
 
 
 def normalize_rule_section(rule_text: str) -> str:
@@ -116,8 +118,8 @@ def ai_groups() -> str:
     return (
         f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK},"
         "interval=1800,timeout=5,tolerance=120\n\n"
-        "# Reuse the normal regional groups and the existing AUTO group.\n"
-        f"{ai.SELECTOR} = select,US,JP,AUTO,TW,select=0,policy-select-name=US"
+        "# PROXY uses the server selected on Shadowrocket's home screen.\n"
+        f"{ai.SELECTOR} = select,PROXY,US,JP,TW,select=0,policy-select-name=PROXY"
     )
 
 
@@ -128,20 +130,20 @@ def custom_rules_with_ai(custom: str, upstream: str) -> str:
         "# X (Twitter) and its short-link/static domains use the Japan group.",
         "# X (Twitter) and its short-link/static domains use AI Platform.",
     ).replace(
-        "# Legacy US routing for Google AI services. AI-enabled profiles override Gemini.",
-        "# Gemini uses AI Platform. Other Google AI services use US.",
-    ).replace(
         "# Other AI tools (Grok, Perplexity, Poe, Copilot, Cursor, etc.) prefer Japan.\n"
         "# OpenAI also uses Japan in legacy Clash profiles.",
-        "# AI tools use AI Platform (US by default).",
+        "# AI tools use AI Platform.",
     )
     custom_lines = custom.splitlines()
     routed = set()
     for index, line in enumerate(custom_lines):
+        line, _, shadowrocket_policy = line.partition(" # shadowrocket=")
         rule, _, policy = line.rpartition(",")
         if policy in {ai.JP, ai.US} and rule in entry_set:
             routed.add(rule)
-            custom_lines[index] = f"{rule},{ai.SELECTOR}"
+            shadowrocket_policy = ai.SELECTOR
+        if shadowrocket_policy:
+            custom_lines[index] = f"{rule},{shadowrocket_policy}"
 
     added = [entry for entry in entries if entry not in routed]
     suffixes = [entry.split(",", 1)[1] for entry in added]
@@ -175,12 +177,12 @@ def validate_public_rules(rules: str, source_url: str) -> None:
         raise ValueError("Unexpected URL or credential-like field in the Shadowrocket rules")
     rule_pattern = re.compile(
         r"(?:DOMAIN(?:-SUFFIX|-KEYWORD)?|IP-CIDR6?|GEOIP|PROCESS-NAME),"
-        rf"[A-Za-z0-9_.*:/-]+,(?:AUTO|DIRECT|JP|REJECT|TAILSCALE|US|{ai.SELECTOR})"
+        rf"[A-Za-z0-9_.*:/-]+,(?:DIRECT|JP|PROXY|REJECT|TAILSCALE|US|{ai.SELECTOR})"
         r"(?:,no-resolve)?"
     )
     active = [line for line in rules.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-    if not active or active[-1] != "FINAL,AUTO":
-        raise ValueError("Expected to end the rules with FINAL,AUTO")
+    if not active or active[-1] != "FINAL,PROXY":
+        raise ValueError("Expected to end the rules with FINAL,PROXY")
     if any(not rule_pattern.fullmatch(line) for line in active[:-1]):
         raise ValueError("Unexpected syntax in a public Shadowrocket rule")
 
