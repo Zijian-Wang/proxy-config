@@ -82,6 +82,22 @@ DOMAIN-SUFFIX,cloudaicompanion.googleapis.com,US
 DOMAIN-SUFFIX,cloudcode-pa.googleapis.com,US
 
 # Vertex AI global, standard regional, and US multi-region public APIs.
+# Keep Google sign-in, APIs, static assets and YouTube on the same US exit.
+DOMAIN-SUFFIX,google.com,US
+DOMAIN-SUFFIX,googleapis.com,US
+DOMAIN-SUFFIX,gstatic.com,US
+DOMAIN-SUFFIX,googleusercontent.com,US
+DOMAIN-SUFFIX,googlevideo.com,US
+DOMAIN-SUFFIX,google.dev,US
+DOMAIN-SUFFIX,google.com.hk,US
+DOMAIN-SUFFIX,google.co.jp,US
+DOMAIN-SUFFIX,g.co,US
+DOMAIN-SUFFIX,goo.gl,US
+DOMAIN-SUFFIX,youtube.com,US
+DOMAIN-SUFFIX,youtu.be,US
+DOMAIN-SUFFIX,ytimg.com,US
+DOMAIN-SUFFIX,youtube-nocookie.com,US
+
 # Vertex AI endpoints are shared by Gemini and other Vertex AI services.
 DOMAIN-SUFFIX,aiplatform.googleapis.com,US
 DOMAIN-KEYWORD,-aiplatform.googleapis.com,US

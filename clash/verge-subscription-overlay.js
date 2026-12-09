@@ -34,7 +34,20 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,x.com",
     "DOMAIN-SUFFIX,twitter.com",
     "DOMAIN-SUFFIX,t.co",
-    "DOMAIN-SUFFIX,twimg.com"
+    "DOMAIN-SUFFIX,twimg.com",
+    "DOMAIN-SUFFIX,claude.ai",
+    "DOMAIN-SUFFIX,claude.com",
+    "DOMAIN-SUFFIX,anthropic.com",
+    "DOMAIN-SUFFIX,claudeusercontent.com",
+    "DOMAIN-SUFFIX,perplexity.ai",
+    "DOMAIN-SUFFIX,pplx.ai",
+    "DOMAIN-SUFFIX,poe.com",
+    "DOMAIN,copilot.microsoft.com",
+    "DOMAIN-SUFFIX,cursor.com",
+    "DOMAIN-SUFFIX,cursor.sh",
+    "DOMAIN-SUFFIX,codeium.com",
+    "DOMAIN-SUFFIX,windsurf.com",
+    "DOMAIN-SUFFIX,midjourney.com"
   ],
   "us": [
     "DOMAIN-SUFFIX,aistudio.google.com",
@@ -44,6 +57,20 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,labs.google",
     "DOMAIN-SUFFIX,cloudaicompanion.googleapis.com",
     "DOMAIN-SUFFIX,cloudcode-pa.googleapis.com",
+    "DOMAIN-SUFFIX,google.com",
+    "DOMAIN-SUFFIX,googleapis.com",
+    "DOMAIN-SUFFIX,gstatic.com",
+    "DOMAIN-SUFFIX,googleusercontent.com",
+    "DOMAIN-SUFFIX,googlevideo.com",
+    "DOMAIN-SUFFIX,google.dev",
+    "DOMAIN-SUFFIX,google.com.hk",
+    "DOMAIN-SUFFIX,google.co.jp",
+    "DOMAIN-SUFFIX,g.co",
+    "DOMAIN-SUFFIX,goo.gl",
+    "DOMAIN-SUFFIX,youtube.com",
+    "DOMAIN-SUFFIX,youtu.be",
+    "DOMAIN-SUFFIX,ytimg.com",
+    "DOMAIN-SUFFIX,youtube-nocookie.com",
     "DOMAIN-SUFFIX,aiplatform.googleapis.com",
     "DOMAIN-KEYWORD,-aiplatform.googleapis.com",
     "DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com",
@@ -79,21 +106,7 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,podcasts.apple.com",
     "DOMAIN-SUFFIX,podcasters.apple.com"
   ],
-  "jp": [
-    "DOMAIN-SUFFIX,claude.ai",
-    "DOMAIN-SUFFIX,claude.com",
-    "DOMAIN-SUFFIX,anthropic.com",
-    "DOMAIN-SUFFIX,claudeusercontent.com",
-    "DOMAIN-SUFFIX,perplexity.ai",
-    "DOMAIN-SUFFIX,pplx.ai",
-    "DOMAIN-SUFFIX,poe.com",
-    "DOMAIN,copilot.microsoft.com",
-    "DOMAIN-SUFFIX,cursor.com",
-    "DOMAIN-SUFFIX,cursor.sh",
-    "DOMAIN-SUFFIX,codeium.com",
-    "DOMAIN-SUFFIX,windsurf.com",
-    "DOMAIN-SUFFIX,midjourney.com"
-  ],
+  "jp": [],
   "direct": [
     "PROCESS-NAME,UURemote",
     "PROCESS-NAME,UURemoteService",
@@ -256,6 +269,19 @@ function main(config) {
   var ai = groups.has(vergeAiGroup);
   var us = groups.has(vergeUsGroup);
   var jp = groups.has(vergeJpGroup);
+  // Keep the native selector and its choices; prefer the verified US-only group
+  // for new selections. Clash may retain an existing manual selection.
+  if (ai && us) {
+    var selector = config["proxy-groups"].find(function (group) {
+      return group.name === vergeAiGroup && group.type === "select";
+    });
+    if (selector && Array.isArray(selector.proxies)) {
+      selector.proxies = [vergeUsGroup].concat(selector.proxies.filter(function (name) {
+        return name !== vergeUsGroup;
+      }));
+      selector["default-selected"] = vergeUsGroup;
+    }
+  }
   if (!ai) vergeWarn("🤖 AI平台 is missing. AI rules use the subscription routing.");
   if (!us) vergeWarn("US-Auto is missing. Fixed broker rules use REJECT and other US overrides are skipped.");
   if (!jp) vergeWarn("JP-Auto is missing. Other JP overrides are skipped.");

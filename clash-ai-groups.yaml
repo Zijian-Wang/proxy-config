@@ -3,8 +3,8 @@
 prepend:
   - name: 'AI Platform'
     type: 'select'
-    proxies: ["JP-Auto", "JP-TW-US-Auto", "TW-Auto", "US-Auto"]
-    default-selected: 'JP-Auto'
+    proxies: ["US-Auto", "JP-Auto", "JP-TW-US-Auto", "TW-Auto"]
+    default-selected: 'US-Auto'
     empty-fallback: 'REJECT'
   - name: 'JP-TW-US-Auto'
     type: 'url-test'
