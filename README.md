@@ -25,9 +25,11 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
 - In Shadowrocket, Google sign-in, APIs, static resources, YouTube, Gemini,
   AI Studio, Vertex AI, and NotebookLM use `AI Platform`, along with ChatGPT,
   Claude, other listed AI tools, and X/Grok.
-- In Clash, the shared Google rules use the US groups. The AI profiles route
-  Gemini web/app, ChatGPT, Claude, other listed AI tools, and X/Grok through
-  the AI selector, with US, Japan, Taiwan, and automatic options.
+- Clash AI profiles send the same Google sign-in, API, static, YouTube and
+  AI domains through the same selector as ChatGPT, Claude and X/Grok, so a
+  selector change moves the whole Google flow together. The generator reuses
+  the explicit AI Platform annotations in the shared rule source. Legacy
+  profiles and the NAS continue to use their fixed US rules.
   The Windows overlay uses the subscription’s existing AI selector
   and puts `US-Auto` first without changing other groups or the fallback.
   An existing saved choice can be changed under Proxies. Bare legacy

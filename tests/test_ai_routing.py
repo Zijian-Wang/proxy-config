@@ -58,7 +58,7 @@ class AIRoutingTests(unittest.TestCase):
         self.assertEqual(read("clash/personal-ai-override.js"), ai.clash_app_script(read("clash/personal-override.js")))
         self.assertEqual(
             read("clash/rules/ai-platform.yaml"),
-            legacy.render_provider([ai.SOURCE], ai.SELECTOR, ai.route_entries()),
+            legacy.render_provider([ai.SOURCE, ai.SHARED_CUSTOM], ai.SELECTOR, ai.clash_ai_entries()),
         )
 
     def test_legacy_clash_providers_and_shadowrocket_workflow(self) -> None:
@@ -158,17 +158,23 @@ class AIRoutingTests(unittest.TestCase):
             with self.subTest(host=host):
                 self.assertEqual(match_domain(legacy_rules, providers, host), "US-Auto")
                 self.assertEqual(match_domain(merged, providers, host), ai.SELECTOR)
-        for rule in ai.route_entries():
+        for rule in ai.clash_ai_entries():
             kind, domain = rule.split(",")
-            host = domain if kind == "DOMAIN" else f"api.{domain}"
+            host = domain if kind == "DOMAIN" else f"api{domain}" if kind == "DOMAIN-KEYWORD" else f"api.{domain}"
             self.assertEqual(match_domain(merged, providers, host), ai.SELECTOR)
+        for host in ("accounts.google.com", "ssl.gstatic.com", "www.youtube.com"):
+            self.assertEqual(match_domain(legacy_rules, providers, host), "US-Auto")
         controls = {
+            "ssl.gstatic.com": ai.SELECTOR,
+            "lh3.googleusercontent.com": ai.SELECTOR,
+            "www.youtube.com": ai.SELECTOR,
+            "rr1.googlevideo.com": ai.SELECTOR,
             "api.openai.com": ai.SELECTOR,
-            "notebooklm.google.com": "US-Auto",
-            "accounts.google.com": "US-Auto",
+            "notebooklm.google.com": ai.SELECTOR,
+            "accounts.google.com": ai.SELECTOR,
             "teams.microsoft.com": "DIRECT",
-            "aistudio.google.com": "US-Auto",
-            "us-central1-aiplatform.googleapis.com": "US-Auto",
+            "aistudio.google.com": ai.SELECTOR,
+            "us-central1-aiplatform.googleapis.com": ai.SELECTOR,
             "api.interactivebrokers.com": "US-Auto",
             "etrade.com": "US-Auto",
             "fidelity.com": "DIRECT",
@@ -347,12 +353,12 @@ function policy(host) {
 }
 for (const [host, group] of Object.entries({
   'gemini.google.com': 'AI Platform', 'api.openai.com': 'AI Platform',
-  'aistudio.google.com': 'Personal-US', 'notebooklm.google.com': 'Personal-US',
-  'us-central1-aiplatform.googleapis.com': 'Personal-US',
+  'aistudio.google.com': 'AI Platform', 'notebooklm.google.com': 'AI Platform',
+  'us-central1-aiplatform.googleapis.com': 'AI Platform',
   'interactivebrokers.com': 'Personal-US', 'etrade.com': 'Personal-US',
   'fidelity.com': 'DIRECT', 'teams.microsoft.com': 'DIRECT',
   'dsh-wl.risk-os.app': 'Subscription Fallback',
-  'accounts.google.com': 'Personal-US', 'fallback.example': 'Subscription Fallback',
+  'accounts.google.com': 'AI Platform', 'fallback.example': 'Subscription Fallback',
 })) {
   assert.equal(policy(host), group, host);
 }
