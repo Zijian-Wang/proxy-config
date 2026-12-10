@@ -53,7 +53,6 @@ DOMAIN-SUFFIX,rotenone.com,DIRECT
 DOMAIN-SUFFIX,hf-mirror.com,DIRECT
 
 # Process fallbacks (macOS/Windows clients only; no-ops on the NAS).
-PROCESS-NAME,ToDesk,DIRECT
 PROCESS-NAME,ToDesk.exe,DIRECT
 PROCESS-NAME,ToDesk_Service.exe,DIRECT
 PROCESS-NAME,ToDesk_Session.exe,DIRECT
