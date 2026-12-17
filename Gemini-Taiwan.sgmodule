@@ -1,0 +1,11 @@
+#!name=Gemini Taiwan
+#!desc=Route Gemini web and app traffic through the TW group in Shadowrocket.
+
+[Rule]
+DOMAIN-SUFFIX,gemini.google.com,TW
+DOMAIN-SUFFIX,gemini.google,TW
+DOMAIN-SUFFIX,robinfrontend-pa.googleapis.com,TW
+DOMAIN-SUFFIX,webchannel-robinfrontend-pa.googleapis.com,TW
+DOMAIN-SUFFIX,geminiweb-pa.googleapis.com,TW
+DOMAIN-SUFFIX,gemini.gstatic.com,TW
+PROCESS-NAME,Gemini,TW
