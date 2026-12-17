@@ -8,6 +8,16 @@
 DOMAIN-SUFFIX,ts.net,TAILSCALE
 IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
 
+# Apple TV playback and catalog endpoints share one region's exit.
+DOMAIN,play-edge.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,play.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,fpinit.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,upp.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,uts-api.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,np-edge.itunes.apple.com,US # shadowrocket=PROXY
+DOMAIN,amp-api.videos.apple.com,US # shadowrocket=PROXY
+DOMAIN-SUFFIX,tv.apple.com,US # shadowrocket=PROXY
+
 # 网易 UU 远程：控制面、信令、串流、测速、统计及 macOS helper 全部直连。
 PROCESS-NAME,UURemote,DIRECT
 PROCESS-NAME,UURemoteService,DIRECT

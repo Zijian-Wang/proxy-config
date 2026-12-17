@@ -74,6 +74,14 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com"
   ],
   "us": [
+    "DOMAIN,play-edge.itunes.apple.com",
+    "DOMAIN,play.itunes.apple.com",
+    "DOMAIN,fpinit.itunes.apple.com",
+    "DOMAIN,upp.itunes.apple.com",
+    "DOMAIN,uts-api.itunes.apple.com",
+    "DOMAIN,np-edge.itunes.apple.com",
+    "DOMAIN,amp-api.videos.apple.com",
+    "DOMAIN-SUFFIX,tv.apple.com",
     "DOMAIN-SUFFIX,aistudio.google.com",
     "DOMAIN-SUFFIX,ai.google.dev",
     "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
