@@ -199,14 +199,6 @@ on `main`. It regenerates the same `shadowrocket.conf`, including `AI Platform`,
 and commits changes to that file, its QR code, and the legacy Clash providers.
 The config URL and QR destination do not change.
 
-### Apple TV playback on Mac
-
-If the catalog loads but a title stalls and shows a loading error, check the
-selected output in **System Settings → Sound → Output**. On the tested Mac,
-*Get Smart* and *Monarch: Legacy of Monsters* both played after switching from
-DELL U3423WE audio to MacBook Pro Speakers. The titles still failed during the
-routing tests with Dell audio selected.
-
 ## AI Platform
 
 | Client | Files | Existing fallback |
