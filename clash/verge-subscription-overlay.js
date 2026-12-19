@@ -178,6 +178,7 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,ml.communications.svc.cloud.microsoft",
     "DOMAIN-SUFFIX,ml.communications.svc.static.microsoft",
     "DOMAIN-SUFFIX,fidelity.com",
+    "DOMAIN,r2-plugin.eagle.cool",
     "DOMAIN-SUFFIX,norgatedata.com",
     "DOMAIN-SUFFIX,yuanbao.tencent.com",
     "DOMAIN-SUFFIX,igtm-yuanbao.com",
