@@ -38,6 +38,16 @@
       "empty-fallback": "REJECT"
     },
     {
+      "name": "OneDrive",
+      "type": "select",
+      "proxies": [
+        "DIRECT",
+        "Proxy"
+      ],
+      "default-selected": "DIRECT",
+      "empty-fallback": "REJECT"
+    },
+    {
       "name": "US-Auto",
       "type": "url-test",
       "use": [
@@ -168,6 +178,62 @@
       "format": "mrs",
       "interval": 86400,
       "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+    },
+    "apple-tvplus-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.mrs"
+    },
+    "apple-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"
+    },
+    "category-game-platforms-download-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-game-platforms-download.mrs"
+    },
+    "github-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs"
+    },
+    "onedrive-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs"
+    },
+    "microsoft-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"
+    },
+    "telegram-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs"
+    },
+    "telegram-ip": {
+      "type": "http",
+      "behavior": "ipcidr",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs"
     }
   },
   "rules": [
@@ -196,7 +262,17 @@
     "RULE-SET,personal-ai-platform,AI Platform",
     "RULE-SET,personal-shadowrocket-us,US-Auto",
     "RULE-SET,personal-shadowrocket-jp,JP-Auto",
+    "RULE-SET,apple-tvplus-domain,US-Auto",
     "RULE-SET,personal-shadowrocket-direct,DIRECT",
+    "RULE-SET,apple-domain,DIRECT",
+    "RULE-SET,category-game-platforms-download-domain,DIRECT",
+    "RULE-SET,github-domain,Proxy",
+    "RULE-SET,onedrive-domain,OneDrive",
+    "DOMAIN-SUFFIX,copilot.microsoft.com,AI Platform",
+    "DOMAIN-SUFFIX,copilot.com,AI Platform",
+    "RULE-SET,microsoft-domain,DIRECT",
+    "RULE-SET,telegram-domain,Proxy",
+    "RULE-SET,telegram-ip,Proxy,no-resolve",
     "RULE-SET,cn-domain,DIRECT",
     "RULE-SET,cn-ip,DIRECT,no-resolve",
     "MATCH,Proxy"

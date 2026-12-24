@@ -19,20 +19,8 @@ DOMAIN-SUFFIX,oaistatic.com,JP
 DOMAIN-SUFFIX,oaiusercontent.com,JP
 DOMAIN-SUFFIX,openaiapi-site.azureedge.net,JP
 
-# Apple Music and Podcasts use the US group. These must stay ahead of the
-# DIRECT itunes.apple.com rule below, so US rules are always matched first.
-DOMAIN-SUFFIX,music.apple.com,US
-DOMAIN-SUFFIX,aodp-ssl.apple.com,US
-DOMAIN-SUFFIX,blobstore.apple.com,US
-DOMAIN-SUFFIX,audio-ssl.itunes.apple.com,US
-DOMAIN-SUFFIX,streamingaudio.itunes.apple.com,US
-DOMAIN-SUFFIX,mvod.itunes.apple.com,US
-DOMAIN-SUFFIX,podcasts.apple.com,US
-DOMAIN-SUFFIX,podcasters.apple.com,US
-
 # App Store, iTunes, and software updates use the China CDN directly.
 DOMAIN-SUFFIX,apps.apple.com,DIRECT
-DOMAIN-SUFFIX,itunes.apple.com,DIRECT
 DOMAIN-SUFFIX,phobos.apple.com,DIRECT
 DOMAIN-SUFFIX,appldnld.apple.com,DIRECT
 DOMAIN-SUFFIX,swcdn.apple.com,DIRECT

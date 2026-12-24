@@ -10,9 +10,20 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
 
 ## Routing Notes
 
-- Apple TV playback, catalog, and video CDN requests use the selected node in
-  Shadowrocket and the US group in Clash. These rules take precedence over the
-  general iTunes routing rules.
+- Apple TV-specific hosts use US nodes. Shared iTunes hosts, including
+  play, fpinit and upp, use DIRECT alongside Music, Podcasts, artwork and push.
+- FlClash and the NAS candidate use MetaCubeX MRS lists from the same paths
+  as Mielink. Apple TV precedes Apple. Game downloads use DIRECT. GitHub
+  uses the existing proxy, OneDrive defaults to DIRECT with a proxy option,
+  and Copilot keeps its AI route before Microsoft goes DIRECT. Telegram
+  domains and literal IPs use the existing proxy before China rules.
+- Refresh the personal providers after publishing and reimport the FlClash
+  template with the private source configured. Refreshing nodes alone leaves
+  the routing rules unchanged. Old personal US rules still proxy Music.
+- For the NAS, run `python3 scripts/nas_service_rules.py < config.yaml > candidate.yaml`
+  on a private local copy outside the repo. The candidate contains credentials.
+  It maps Proxy to PROXY and Copilot to JP-Auto. Back up and validate before
+  switching. A restart interrupts LAN DNS and requires confirmation.
 - In Clash Verge, broker/account domains (except Fidelity) use `US-Auto`.
   The Clash App script routes those domains to `Personal-US`.
 - In Shadowrocket, broker/account domains (except Fidelity) use its separate `US` `url-test`
@@ -70,7 +81,7 @@ NAS and Verge configurations unchanged.
    eight independent rule resources. Delete the temporary private file after
    import. Select Proxy Config; do not select the Mielink profile to route traffic.
 3. Check Mielink's automatic refresh interval (24 hours) and refresh it once.
-   Verify Proxy Config still shows seven groups and 29 routing rules. Its rules
+   Verify Proxy Config still shows eight groups and 39 routing rules. Its rules
    do not change when the source nodes refresh. The four personal rule-provider
    URLs reference this repository's generated rule sets; update those resources
    through FlClash's normal resource sync. Check update settings after import.
@@ -89,7 +100,7 @@ NAS and Verge configurations unchanged.
    never DIRECT. Restore the custom profile after that test. Check live LAN and
    remote access before enabling any system-wide routing; never run two TUNs.
 
-Validation on FlClash 0.9.7: Windows imported 67 nodes, seven groups, 29 rules,
+Earlier validation of the 29-rule template on FlClash 0.9.7: Windows imported 67 nodes, seven groups, 29 rules,
 with tested US and DIRECT routes; macOS imported the same counts, refreshed
 Mielink, and a disposable zero-matching-node URL-test fixture selected REJECT.
 With Shadowrocket active and FlClash isolated on loopback, macOS direct LAN

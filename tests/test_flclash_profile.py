@@ -23,10 +23,11 @@ class FlClashProfileTests(unittest.TestCase):
 
     def test_groups_default_and_filter(self) -> None:
         groups = {g["name"]: g for g in self.config["proxy-groups"]}
-        self.assertEqual(len(groups), 7)
+        self.assertEqual(len(groups), 8)
         self.assertEqual(groups["AI Platform"]["proxies"][0], "US-Auto")
         self.assertEqual(groups["AI Platform"]["default-selected"], "US-Auto")
         self.assertEqual(groups["Proxy"]["default-selected"], "All-Auto")
+        self.assertEqual(groups["OneDrive"]["proxies"], ["DIRECT", "Proxy"])
         for group in groups.values():
             self.assertEqual(group["empty-fallback"], "REJECT")
             if group["type"] == "url-test":
@@ -45,10 +46,35 @@ class FlClashProfileTests(unittest.TestCase):
             self.assertEqual(providers[name]["url"], f"https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/{path}.yaml")
             self.assertTrue((ROOT / f"clash/rules/{path}.yaml").is_file())
         rules = self.config["rules"]
-        self.assertEqual(len(rules), 29)
+        self.assertEqual(len(rules), 39)
         self.assertLess(rules.index("IP-CIDR,192.168.0.0/16,DIRECT,no-resolve"), rules.index("RULE-SET,personal-ai-platform,AI Platform"))
         self.assertLess(rules.index("DOMAIN,r.openai.com,REJECT"), rules.index("RULE-SET,personal-ai-platform,AI Platform"))
-        self.assertEqual(rules[-7:], ["RULE-SET,personal-ai-platform,AI Platform", "RULE-SET,personal-shadowrocket-us,US-Auto", "RULE-SET,personal-shadowrocket-jp,JP-Auto", "RULE-SET,personal-shadowrocket-direct,DIRECT", "RULE-SET,cn-domain,DIRECT", "RULE-SET,cn-ip,DIRECT,no-resolve", "MATCH,Proxy"])
+        self.assertEqual(rules[-17:], [
+            "RULE-SET,personal-ai-platform,AI Platform",
+            "RULE-SET,personal-shadowrocket-us,US-Auto",
+            "RULE-SET,personal-shadowrocket-jp,JP-Auto",
+            "RULE-SET,apple-tvplus-domain,US-Auto",
+            "RULE-SET,personal-shadowrocket-direct,DIRECT",
+            "RULE-SET,apple-domain,DIRECT",
+            "RULE-SET,category-game-platforms-download-domain,DIRECT",
+            "RULE-SET,github-domain,Proxy",
+            "RULE-SET,onedrive-domain,OneDrive",
+            "DOMAIN-SUFFIX,copilot.microsoft.com,AI Platform",
+            "DOMAIN-SUFFIX,copilot.com,AI Platform",
+            "RULE-SET,microsoft-domain,DIRECT",
+            "RULE-SET,telegram-domain,Proxy",
+            "RULE-SET,telegram-ip,Proxy,no-resolve",
+            "RULE-SET,cn-domain,DIRECT", "RULE-SET,cn-ip,DIRECT,no-resolve", "MATCH,Proxy",
+        ])
+        for rule in rules[-14:-3]:
+            if rule.startswith("RULE-SET,personal-") or not rule.startswith("RULE-SET,"):
+                continue
+            name = rule.split(",")[1]
+            ip = name.endswith("-ip")
+            path = ("geoip/" if ip else "geosite/") + name.rsplit("-", 1)[0]
+            self.assertEqual(providers[name]["format"], "mrs")
+            self.assertEqual(providers[name]["behavior"], "ipcidr" if ip else "domain")
+            self.assertEqual(providers[name]["url"], f"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/{path}.mrs")
 
 
 if __name__ == "__main__":
