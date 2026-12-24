@@ -1,0 +1,204 @@
+{
+  "proxy-providers": {
+    "Mielink": {
+      "type": "http",
+      "url": "https://example.invalid/mielink-subscription?clash=trojan",
+      "interval": 86400,
+      "health-check": {
+        "enable": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": 300,
+        "lazy": true
+      }
+    }
+  },
+  "proxy-groups": [
+    {
+      "name": "AI Platform",
+      "type": "select",
+      "proxies": [
+        "US-Auto",
+        "JP-Auto",
+        "TW-Auto",
+        "JP-TW-US-Auto"
+      ],
+      "default-selected": "US-Auto",
+      "empty-fallback": "REJECT"
+    },
+    {
+      "name": "Proxy",
+      "type": "select",
+      "proxies": [
+        "All-Auto",
+        "US-Auto",
+        "JP-Auto",
+        "TW-Auto"
+      ],
+      "default-selected": "All-Auto",
+      "empty-fallback": "REJECT"
+    },
+    {
+      "name": "US-Auto",
+      "type": "url-test",
+      "use": [
+        "Mielink"
+      ],
+      "empty-fallback": "REJECT",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": 300,
+      "tolerance": 50,
+      "lazy": true,
+      "timeout": 5000,
+      "filter": "(?i)美[國国]|🇺🇸|\\b(?:US|USA|United States)\\b",
+      "exclude-filter": "(?i)特殊|限速|\\[\\s*(?:[x×]\\s*)?(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\s*(?:[x×倍])?\\s*\\]|剩余流量|套餐|到期时间|官网|订阅|🇭🇰|香港|\\b(?:HK|Hong Kong)\\b|🇨🇳|中国|中國|\\b(?:CN|China)\\b|🇸🇬|新加坡|\\b(?:SG|Singapore)\\b|🇰🇷|韩国|韓國|\\b(?:KR|Korea)\\b|🇨🇦|加拿大|\\bCanada\\b|🇦🇺|澳洲|\\bAustralia\\b|🇬🇧|英国|英國|\\b(?:UK|United Kingdom)\\b|🇩🇪|德国|德國|\\b(?:DE|Germany)\\b|🇫🇷|法国|法國|\\b(?:FR|France)\\b|\\b(?:North|South|Central|Latin)\\s+America\\b|日本|🇯🇵|\\b(?:JP|Japan)\\b|台[灣湾]|臺灣|🇹🇼|\\b(?:TW|Taiwan)\\b"
+    },
+    {
+      "name": "JP-Auto",
+      "type": "url-test",
+      "use": [
+        "Mielink"
+      ],
+      "empty-fallback": "REJECT",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": 300,
+      "tolerance": 50,
+      "lazy": true,
+      "timeout": 5000,
+      "filter": "(?i)日本|🇯🇵|\\b(?:JP|Japan)\\b",
+      "exclude-filter": "(?i)特殊|限速|\\[\\s*(?:[x×]\\s*)?(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\s*(?:[x×倍])?\\s*\\]|剩余流量|套餐|到期时间|官网|订阅|🇭🇰|香港|\\b(?:HK|Hong Kong)\\b|🇨🇳|中国|中國|\\b(?:CN|China)\\b|🇸🇬|新加坡|\\b(?:SG|Singapore)\\b|🇰🇷|韩国|韓國|\\b(?:KR|Korea)\\b|🇨🇦|加拿大|\\bCanada\\b|🇦🇺|澳洲|\\bAustralia\\b|🇬🇧|英国|英國|\\b(?:UK|United Kingdom)\\b|🇩🇪|德国|德國|\\b(?:DE|Germany)\\b|🇫🇷|法国|法國|\\b(?:FR|France)\\b|\\b(?:North|South|Central|Latin)\\s+America\\b|美[國国]|🇺🇸|\\b(?:US|USA|United States)\\b|台[灣湾]|臺灣|🇹🇼|\\b(?:TW|Taiwan)\\b"
+    },
+    {
+      "name": "TW-Auto",
+      "type": "url-test",
+      "use": [
+        "Mielink"
+      ],
+      "empty-fallback": "REJECT",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": 300,
+      "tolerance": 50,
+      "lazy": true,
+      "timeout": 5000,
+      "filter": "(?i)台[灣湾]|臺灣|🇹🇼|\\b(?:TW|Taiwan)\\b",
+      "exclude-filter": "(?i)特殊|限速|\\[\\s*(?:[x×]\\s*)?(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\s*(?:[x×倍])?\\s*\\]|剩余流量|套餐|到期时间|官网|订阅|🇭🇰|香港|\\b(?:HK|Hong Kong)\\b|🇨🇳|中国|中國|\\b(?:CN|China)\\b|🇸🇬|新加坡|\\b(?:SG|Singapore)\\b|🇰🇷|韩国|韓國|\\b(?:KR|Korea)\\b|🇨🇦|加拿大|\\bCanada\\b|🇦🇺|澳洲|\\bAustralia\\b|🇬🇧|英国|英國|\\b(?:UK|United Kingdom)\\b|🇩🇪|德国|德國|\\b(?:DE|Germany)\\b|🇫🇷|法国|法國|\\b(?:FR|France)\\b|\\b(?:North|South|Central|Latin)\\s+America\\b|美[國国]|🇺🇸|\\b(?:US|USA|United States)\\b|日本|🇯🇵|\\b(?:JP|Japan)\\b"
+    },
+    {
+      "name": "JP-TW-US-Auto",
+      "type": "url-test",
+      "use": [
+        "Mielink"
+      ],
+      "empty-fallback": "REJECT",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": 300,
+      "tolerance": 50,
+      "lazy": true,
+      "timeout": 5000,
+      "filter": "(?i)美[國国]|🇺🇸|\\b(?:US|USA|United States)\\b|日本|🇯🇵|\\b(?:JP|Japan)\\b|台[灣湾]|臺灣|🇹🇼|\\b(?:TW|Taiwan)\\b",
+      "exclude-filter": "(?i)特殊|限速|\\[\\s*(?:[x×]\\s*)?(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\s*(?:[x×倍])?\\s*\\]|剩余流量|套餐|到期时间|官网|订阅|🇭🇰|香港|\\b(?:HK|Hong Kong)\\b|🇨🇳|中国|中國|\\b(?:CN|China)\\b|🇸🇬|新加坡|\\b(?:SG|Singapore)\\b|🇰🇷|韩国|韓國|\\b(?:KR|Korea)\\b|🇨🇦|加拿大|\\bCanada\\b|🇦🇺|澳洲|\\bAustralia\\b|🇬🇧|英国|英國|\\b(?:UK|United Kingdom)\\b|🇩🇪|德国|德國|\\b(?:DE|Germany)\\b|🇫🇷|法国|法國|\\b(?:FR|France)\\b|\\b(?:North|South|Central|Latin)\\s+America\\b"
+    },
+    {
+      "name": "All-Auto",
+      "type": "url-test",
+      "use": [
+        "Mielink"
+      ],
+      "empty-fallback": "REJECT",
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": 300,
+      "tolerance": 50,
+      "lazy": true,
+      "timeout": 5000,
+      "exclude-filter": "(?i)特殊|限速|\\[\\s*(?:[x×]\\s*)?(?:[5-9]|\\d\\d+)(?:\\.\\d+)?\\s*(?:[x×倍])?\\s*\\]|剩余流量|套餐|到期时间|官网|订阅"
+    }
+  ],
+  "rule-providers": {
+    "personal-ai-platform": {
+      "type": "http",
+      "behavior": "classical",
+      "format": "yaml",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/ai-platform.yaml"
+    },
+    "personal-shadowrocket-us": {
+      "type": "http",
+      "behavior": "classical",
+      "format": "yaml",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-us.yaml"
+    },
+    "personal-shadowrocket-jp": {
+      "type": "http",
+      "behavior": "classical",
+      "format": "yaml",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-jp.yaml"
+    },
+    "personal-shadowrocket-direct": {
+      "type": "http",
+      "behavior": "classical",
+      "format": "yaml",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-direct.yaml"
+    },
+    "private-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
+    },
+    "ad-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"
+    },
+    "cn-domain": {
+      "type": "http",
+      "behavior": "domain",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
+    },
+    "cn-ip": {
+      "type": "http",
+      "behavior": "ipcidr",
+      "format": "mrs",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs"
+    }
+  },
+  "rules": [
+    "DOMAIN-SUFFIX,localhost,DIRECT",
+    "DOMAIN-SUFFIX,local,DIRECT",
+    "DOMAIN-SUFFIX,lan,DIRECT",
+    "DOMAIN-SUFFIX,home.arpa,DIRECT",
+    "DOMAIN-SUFFIX,ts.net,DIRECT",
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
+    "IP-CIDR6,::1/128,DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+    "RULE-SET,private-domain,DIRECT",
+    "DOMAIN,r.openai.com,REJECT",
+    "RULE-SET,ad-domain,REJECT",
+    "DOMAIN,filecdn.minimax.chat,DIRECT",
+    "DOMAIN-SUFFIX,miesub.com,DIRECT",
+    "PROCESS-NAME,UURemote.exe,DIRECT",
+    "PROCESS-NAME,UURemoteService.exe,DIRECT",
+    "PROCESS-NAME,UU.exe,DIRECT",
+    "RULE-SET,personal-ai-platform,AI Platform",
+    "RULE-SET,personal-shadowrocket-us,US-Auto",
+    "RULE-SET,personal-shadowrocket-jp,JP-Auto",
+    "RULE-SET,personal-shadowrocket-direct,DIRECT",
+    "RULE-SET,cn-domain,DIRECT",
+    "RULE-SET,cn-ip,DIRECT,no-resolve",
+    "MATCH,Proxy"
+  ]
+}

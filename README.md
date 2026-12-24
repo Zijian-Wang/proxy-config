@@ -50,6 +50,59 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
   for the Options+ app, agent, updater, and Electron helpers.
 - Hugging Face China mirror (`hf-mirror.com`) uses `DIRECT`.
 
+## FlClash standalone Custom Profile (Windows / macOS)
+
+FlClash **v0.9.7** supports a native Custom Profile that takes nodes from a
+separate URL subscription without using that subscription's rule list or proxy
+groups. The recommended setup is two profiles: **Proxy Config** (active,
+custom) and **Mielink** (node source). This leaves the original Shadowrocket,
+NAS and Verge configurations unchanged.
+
+1. Copy [`clash/flclash-custom-profile.template.yaml`](clash/flclash-custom-profile.template.yaml)
+   to a private local temporary file. It uses JSON syntax, which is valid YAML.
+   Replace the `example.invalid` URL in `proxy-providers.Mielink.url` with your
+   existing **standard Clash-Trojan** subscription (`?clash=trojan` in Mielink's
+   current URL format). Do not use a proprietary `?node=flclash` feed. Do not
+   commit, share or log that URL or your generated private file.
+2. In FlClash **Profiles → Add → Custom → Import → File**, choose the private
+   file. Name the custom profile **Proxy Config** and keep the imported URL
+   source named **Mielink**. Native import creates both the node source and the
+   eight independent rule resources. Delete the temporary private file after
+   import. Select Proxy Config; do not select the Mielink profile to route traffic.
+3. Check Mielink's automatic refresh interval (24 hours) and refresh it once.
+   Verify Proxy Config still shows seven groups and 29 routing rules. Its rules
+   do not change when the source nodes refresh. The four personal rule-provider
+   URLs reference this repository's generated rule sets; update those resources
+   through FlClash's normal resource sync. Check update settings after import.
+   Shared custom domains still come from `source/*.list`, not from this template.
+4. Verify the selected **AI Platform → US-Auto**, group filters and `REJECT`
+   fallback. The normal route falls back to the `Proxy` selector. LAN/Tailscale
+   domain and IP rules are first, followed by explicit reject/direct exceptions,
+   the personal AI/US/JP/DIRECT rule sets, China rule sets, and `MATCH,Proxy`.
+   DNS, TUN, system proxy and listeners remain controlled by the app; the
+   template does not switch them on or expose a controller.
+5. Before replacing any running client, test on loopback with FlClash's system
+   proxy/TUN/LAN-sharing switches off. Check actual recent-request outbound
+   selection and TLS-valid anonymous endpoints for Gemini/OpenAI/Schwab (US),
+   DeepSeek/ToDesk/Eagle/Fidelity (DIRECT), China (DIRECT), and `r.openai.com`
+   (REJECT). Test a disposable excluded-node group: it must choose REJECT and
+   never DIRECT. Restore the custom profile after that test. Check live LAN and
+   remote access before enabling any system-wide routing; never run two TUNs.
+
+Validation on FlClash 0.9.7: Windows imported 67 nodes, seven groups, 29 rules,
+with tested US and DIRECT routes; macOS imported the same counts, refreshed
+Mielink, and a disposable zero-matching-node URL-test fixture selected REJECT.
+With Shadowrocket active and FlClash isolated on loopback, macOS direct LAN
+requests remained reachable through the existing OS route, but FlClash's
+explicit HTTP proxy returned 502 even while correctly selecting the DIRECT IP
+rule. The private-route bypass setting was enabled; standalone FlClash TUN
+LAN/Tailscale parity was **not** verified. Keep the current working VPN rather
+than assume the isolated test proves a safe full-system replacement.
+
+To roll back, stop FlClash's proxy/TUN and re-enable the previous client. Do
+not remove an active client or its credentials before testing and keeping a
+recoverable backup.
+
 ## Clash Verge Rev on Windows
 
 Use the original subscription and install the
