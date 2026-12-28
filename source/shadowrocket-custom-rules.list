@@ -71,6 +71,22 @@ DOMAIN-SUFFIX,ml.cdn.office.net,DIRECT
 DOMAIN-SUFFIX,ml.communications.svc.cloud.microsoft,DIRECT
 DOMAIN-SUFFIX,ml.communications.svc.static.microsoft,DIRECT
 
+# OneDrive uses fixed DIRECT in both profiles; do not route all live.com.
+DOMAIN-SUFFIX,onedrive.com,DIRECT
+DOMAIN-SUFFIX,onedrive.live.com,DIRECT
+DOMAIN-SUFFIX,1drv.com,DIRECT
+DOMAIN-SUFFIX,1drv.ms,DIRECT
+
+# LinkedIn: explicit international routing before broad domestic/Microsoft rules.
+# Keep existing narrow ad blocks ahead of the LinkedIn suffix.
+DOMAIN-SUFFIX,ads.linkedin.com,REJECT
+DOMAIN-SUFFIX,analytics.pointdrive.linkedin.com,REJECT
+DOMAIN-SUFFIX,linkedin.cn,REJECT
+DOMAIN-SUFFIX,linkedin.com,US # shadowrocket=PROXY
+DOMAIN-SUFFIX,licdn.com,US # shadowrocket=PROXY
+DOMAIN-SUFFIX,licdn.cn,US # shadowrocket=PROXY
+DOMAIN-SUFFIX,lnkd.in,US # shadowrocket=PROXY
+
 # Broker services (Fidelity uses DIRECT).
 DOMAIN-SUFFIX,interactivebrokers.com,US
 DOMAIN-SUFFIX,ibkr.com,US

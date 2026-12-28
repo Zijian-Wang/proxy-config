@@ -83,6 +83,10 @@ var vergeRoutes = {
     "DOMAIN,tv.applemusic.com",
     "DOMAIN,uts-api.itunes.apple.com",
     "DOMAIN,amp-api.videos.apple.com",
+    "DOMAIN-SUFFIX,linkedin.com",
+    "DOMAIN-SUFFIX,licdn.com",
+    "DOMAIN-SUFFIX,licdn.cn",
+    "DOMAIN-SUFFIX,lnkd.in",
     "DOMAIN-SUFFIX,aistudio.google.com",
     "DOMAIN-SUFFIX,ai.google.dev",
     "DOMAIN-SUFFIX,generativelanguage.googleapis.com",
@@ -179,6 +183,10 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,ml.cdn.office.net",
     "DOMAIN-SUFFIX,ml.communications.svc.cloud.microsoft",
     "DOMAIN-SUFFIX,ml.communications.svc.static.microsoft",
+    "DOMAIN-SUFFIX,onedrive.com",
+    "DOMAIN-SUFFIX,onedrive.live.com",
+    "DOMAIN-SUFFIX,1drv.com",
+    "DOMAIN-SUFFIX,1drv.ms",
     "DOMAIN-SUFFIX,fidelity.com",
     "DOMAIN,r2-plugin.eagle.cool",
     "DOMAIN-SUFFIX,norgatedata.com",
@@ -242,6 +250,11 @@ var vergeRoutes = {
     "PROCESS-NAME,logioptionsplus Helper (Renderer)",
     "PROCESS-NAME,logioptionsplus Helper (Plugin)",
     "PROCESS-NAME,logioptionsplus Helper (GPU)"
+  ],
+  "reject": [
+    "DOMAIN-SUFFIX,ads.linkedin.com",
+    "DOMAIN-SUFFIX,analytics.pointdrive.linkedin.com",
+    "DOMAIN-SUFFIX,linkedin.cn"
   ]
 };
 var vergeAiGroup = "🤖 AI平台";
@@ -339,6 +352,7 @@ function main(config) {
 
   // Keep fallback broker rejections at the front of the local block, where
   // the guard scan will find them in the same order if the script is reapplied.
+  add(vergeRoutes.reject, "REJECT");
   if (!us) add(vergeRoutes.fixed, "REJECT");
   add(vergeRoutes.first, "DIRECT");
   if (us) add(vergeRoutes.fixed, vergeUsGroup);

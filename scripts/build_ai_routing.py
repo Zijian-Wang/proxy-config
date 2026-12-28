@@ -143,6 +143,7 @@ def verge_subscription_script(ai_rules: list[str]) -> str:
         "us": [rule for rule in grouped[US] if rule not in claimed],
         "jp": [rule for rule in grouped[JP] if rule not in claimed],
         "direct": grouped["DIRECT"],
+        "reject": grouped["REJECT"],
     }
     template = VERGE_TEMPLATE.read_text(encoding="utf-8")
     return replace_once(template, "/* ROUTES */", json.dumps(routes, ensure_ascii=False, indent=2))

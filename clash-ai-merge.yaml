@@ -9,6 +9,14 @@ rule-providers:
     proxy: All-Auto
     path: ./ruleset/personal-ai-platform.yaml
     url: https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/ai-platform.yaml
+  personal-shadowrocket-reject:
+    type: http
+    behavior: classical
+    format: yaml
+    interval: 86400
+    proxy: All-Auto
+    path: ./ruleset/personal-shadowrocket-reject.yaml
+    url: https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-reject.yaml
   personal-shadowrocket-us:
     type: http
     behavior: classical
@@ -35,6 +43,7 @@ rule-providers:
     url: https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-direct.yaml
 
 rules:
+  - 'RULE-SET,personal-shadowrocket-reject,REJECT'
   - 'RULE-SET,personal-ai-platform,AI Platform'
   - 'RULE-SET,personal-shadowrocket-us,US-Auto'
   - 'RULE-SET,personal-shadowrocket-jp,JP-Auto'
