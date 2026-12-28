@@ -3,6 +3,7 @@
 # Groups enhancement. Use this only with the legacy compatibility setup.
 
 prepend:
+  - 'RULE-SET,personal-shadowrocket-reject,REJECT'
   - 'RULE-SET,personal-shadowrocket-us,US-Auto'
   - 'RULE-SET,personal-shadowrocket-jp,JP-Auto'
   - 'RULE-SET,personal-shadowrocket-direct,DIRECT'

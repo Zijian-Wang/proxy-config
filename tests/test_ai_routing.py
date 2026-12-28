@@ -142,11 +142,12 @@ class AIRoutingTests(unittest.TestCase):
         legacy_rules = yaml_rules(read("clash-remote-merge.yaml"))
         new_rule = "RULE-SET,personal-ai-platform,AI Platform"
         self.assertEqual([rule for rule in merged if rule != new_rule], legacy_rules)
-        self.assertEqual(merged[0], new_rule)
+        self.assertEqual(merged[0], "RULE-SET,personal-shadowrocket-reject,REJECT")
+        self.assertEqual(merged[1], new_rule)
         self.assertEqual(merged[-1], "MATCH,All-Auto")
         providers = {
             f"personal-shadowrocket-{policy}": yaml_rules(read(f"clash/rules/shadowrocket-{policy}.yaml"))
-            for policy in ("us", "jp", "direct")
+            for policy in ("reject", "us", "jp", "direct")
         }
         providers["personal-ai-platform"] = yaml_rules(read("clash/rules/ai-platform.yaml"))
         gemini_hosts = (
@@ -173,6 +174,16 @@ class AIRoutingTests(unittest.TestCase):
             "notebooklm.google.com": ai.SELECTOR,
             "accounts.google.com": ai.SELECTOR,
             "teams.microsoft.com": "DIRECT",
+            "onedrive.live.com": "DIRECT",
+            "api.onedrive.com": "DIRECT",
+            "dm.files.1drv.com": "DIRECT",
+            "www.linkedin.com": "US-Auto",
+            "media.licdn.com": "US-Auto",
+            "media.licdn.cn": "US-Auto",
+            "lnkd.in": "US-Auto",
+            "www.linkedin.cn": "REJECT",
+            "ads.linkedin.com": "REJECT",
+            "analytics.pointdrive.linkedin.com": "REJECT",
             "amp-api.music.apple.com": "DIRECT",
             "audio-ssl.itunes.apple.com": "DIRECT",
             "play.itunes.apple.com": "DIRECT",
@@ -270,6 +281,16 @@ class AIRoutingTests(unittest.TestCase):
             "rr1.googlevideo.com": ai.SELECTOR,
             "www.doubleclick.net": "REJECT",
             "teams.microsoft.com": "DIRECT",
+            "onedrive.live.com": "DIRECT",
+            "api.onedrive.com": "DIRECT",
+            "dm.files.1drv.com": "DIRECT",
+            "www.linkedin.com": "PROXY",
+            "media.licdn.com": "PROXY",
+            "media.licdn.cn": "PROXY",
+            "lnkd.in": "PROXY",
+            "www.linkedin.cn": "REJECT",
+            "ads.linkedin.com": "REJECT",
+            "analytics.pointdrive.linkedin.com": "REJECT",
             "r2-plugin.eagle.cool": "DIRECT",
             "api.eagle.cool": "PROXY",
             "dsh-wl.risk-os.app": "PROXY",

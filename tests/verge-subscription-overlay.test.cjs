@@ -97,7 +97,7 @@ test("overlays only approved matchers and preserves native groups, providers and
   )}, before);
   assert.deepEqual(config.rules.filter((rule) => before.rules.includes(rule)), [...guards, ...tail]);
   assert.deepEqual(config.rules.slice(0, guards.length), guards);
-  assert.equal(config.rules[guards.length], "DOMAIN,filecdn.minimax.chat,DIRECT");
+  assert.deepEqual(config.rules.slice(guards.length, guards.length + 4), ["DOMAIN-SUFFIX,ads.linkedin.com,REJECT", "DOMAIN-SUFFIX,analytics.pointdrive.linkedin.com,REJECT", "DOMAIN-SUFFIX,linkedin.cn,REJECT", "DOMAIN,filecdn.minimax.chat,DIRECT"]);
   assert.equal(config.rules.at(-1), "MATCH,Default");
   assert.ok(config.rules.includes("IP-CIDR,52.112.0.0/14,DIRECT,no-resolve"));
   assert.ok(config.rules.includes("PROCESS-NAME,ToDesk.exe,DIRECT"));
@@ -128,6 +128,12 @@ test("overlays only approved matchers and preserves native groups, providers and
     "api.schwab.com": us,
     "etrade.com": us,
     "fidelity.com": "DIRECT",
+    "onedrive.live.com": "DIRECT",
+    "api.onedrive.com": "DIRECT",
+    "www.linkedin.com": us,
+    "media.licdn.com": us,
+    "www.linkedin.cn": "REJECT",
+    "ads.linkedin.com": "REJECT",
     "similar-schwab.com": "Default",
     "maxon.net": "Default",
     "id.maxon.net": "Default",

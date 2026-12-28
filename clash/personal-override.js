@@ -30,6 +30,7 @@ function main(config) {
   var providers = config["rule-providers"] || {};
   delete providers["personal-dsh"];
   [
+    ["personal-reject", "shadowrocket-reject.yaml"],
     ["personal-us", "shadowrocket-us.yaml"],
     ["personal-jp", "shadowrocket-jp.yaml"],
     ["personal-direct", "shadowrocket-direct.yaml"]
@@ -43,12 +44,13 @@ function main(config) {
   });
   config["rule-providers"] = providers;
   var rules = [
+    "RULE-SET,personal-reject,REJECT",
     "RULE-SET,personal-us,Personal-US",
     "RULE-SET,personal-jp,Personal-JP",
     "RULE-SET,personal-direct,DIRECT"
   ];
   config.rules = rules.concat((config.rules || []).filter(function (r) {
-    return !/^RULE-SET,personal-(dsh|us|jp|direct),/.test(r);
+    return !/^RULE-SET,personal-(dsh|reject|us|jp|direct),/.test(r);
   }));
   config.profile = config.profile || {};
   config.profile["store-selected"] = true;

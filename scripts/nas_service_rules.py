@@ -17,7 +17,10 @@ def update(text):
         "  - GEOIP,CN,DIRECT,no-resolve", "  - MATCH,PROXY",
     ]
     routes = []
-    entries = []
+    reject = config["rule-providers"]["personal-shadowrocket-reject"]
+    entries = ["  personal-shadowrocket-reject:"]
+    entries.extend(f"    {key}: {value}" for key, value in reject.items())
+    entries.append("    path: ./ruleset/personal-shadowrocket-reject.yaml")
     for rule in services:
         if rule.startswith("RULE-SET,personal-"):
             routes.append(original[4])
@@ -35,9 +38,8 @@ def update(text):
     ):
         raise ValueError("NAS service groups or providers already exist")
     changes = [
-        ("rule-providers:", ["  - name: OneDrive", "    type: select",
-                             "    proxies: [DIRECT, PROXY]", "", "rule-providers:", *entries]),
-        ("\n".join(original), original[:4] + routes + original[5:]),
+        ("rule-providers:", ["rule-providers:", *entries]),
+        ("\n".join(original), original[:2] + ["  - RULE-SET,personal-shadowrocket-reject,REJECT"] + original[2:4] + routes + original[5:]),
     ]
     for before, after in changes:
         marker = "\n" + before + "\n"

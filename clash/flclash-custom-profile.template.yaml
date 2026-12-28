@@ -38,16 +38,6 @@
       "empty-fallback": "REJECT"
     },
     {
-      "name": "OneDrive",
-      "type": "select",
-      "proxies": [
-        "DIRECT",
-        "Proxy"
-      ],
-      "default-selected": "DIRECT",
-      "empty-fallback": "REJECT"
-    },
-    {
       "name": "US-Auto",
       "type": "url-test",
       "use": [
@@ -129,6 +119,13 @@
       "format": "yaml",
       "interval": 86400,
       "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/ai-platform.yaml"
+    },
+    "personal-shadowrocket-reject": {
+      "type": "http",
+      "behavior": "classical",
+      "format": "yaml",
+      "interval": 86400,
+      "url": "https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-reject.yaml"
     },
     "personal-shadowrocket-us": {
       "type": "http",
@@ -254,6 +251,7 @@
     "RULE-SET,private-domain,DIRECT",
     "DOMAIN,r.openai.com,REJECT",
     "RULE-SET,ad-domain,REJECT",
+    "RULE-SET,personal-shadowrocket-reject,REJECT",
     "DOMAIN,filecdn.minimax.chat,DIRECT",
     "DOMAIN-SUFFIX,miesub.com,DIRECT",
     "PROCESS-NAME,UURemote.exe,DIRECT",
@@ -267,7 +265,7 @@
     "RULE-SET,apple-domain,DIRECT",
     "RULE-SET,category-game-platforms-download-domain,DIRECT",
     "RULE-SET,github-domain,Proxy",
-    "RULE-SET,onedrive-domain,OneDrive",
+    "RULE-SET,onedrive-domain,DIRECT",
     "DOMAIN-SUFFIX,copilot.microsoft.com,AI Platform",
     "DOMAIN-SUFFIX,copilot.com,AI Platform",
     "RULE-SET,microsoft-domain,DIRECT",

@@ -14,9 +14,15 @@ ad blocking from Johnshall's `sr_cnip_ad.conf`.
   play, fpinit and upp, use DIRECT alongside Music, Podcasts, artwork and push.
 - FlClash and the NAS candidate use MetaCubeX MRS lists from the same paths
   as Mielink. Apple TV precedes Apple. Game downloads use DIRECT. GitHub
-  uses the existing proxy, OneDrive defaults to DIRECT with a proxy option,
+  uses the existing proxy, OneDrive uses fixed DIRECT routing without an extra selector,
   and Copilot keeps its AI route before Microsoft goes DIRECT. Telegram
   domains and literal IPs use the existing proxy before China rules.
+- LinkedIn international hosts and assets use US-Auto (Shadowrocket retains
+  PROXY), ahead of broad Microsoft/China rules. linkedin.cn is rejected;
+  the prior ad and analytics exceptions are also rejected. licdn.cn is
+  proxied rather than blocked so the international site can load assets.
+  New REJECT provider and OneDrive group removal require reimporting the
+  client profile; existing NAS remains untouched until separately validated.
 - Refresh the personal providers after publishing and reimport the FlClash
   template with the private source configured. Refreshing nodes alone leaves
   the routing rules unchanged. Old personal US rules still proxy Music.
@@ -194,7 +200,7 @@ rules map only the routing intent:
 
 ### Auto-updating rules
 
-Mihomo refreshes the three remote rule sets under `clash/rules/` every day.
+Mihomo refreshes the configured remote rule sets under `clash/rules/` every day.
 Edit `source/shadowrocket-custom-rules.list` for shared rules or
 `source/clash-extra-rules.list` for Clash-only rules. The GitHub workflow
 runs `scripts/build_clash_rule_providers.py` and `scripts/build_ai_routing.py`.
@@ -214,7 +220,7 @@ https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash
 
 The same script can be used as a Clash Verge Script enhancement. It preserves
 subscription nodes and base routing, adds `Personal-US`, `Personal-JP`, and
-`Personal-TW` region groups, and prepends the shared US/JP/DIRECT rule providers.
+`Personal-TW` region groups, and prepends the shared REJECT/US/JP/DIRECT rule providers.
 There are currently no personal Taiwan domain rules. Existing connections are
 not forcibly interrupted on auto selection. Region membership depends on
 subscription node names.

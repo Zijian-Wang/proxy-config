@@ -96,6 +96,7 @@ function main(config) {
 
   // Keep fallback broker rejections at the front of the local block, where
   // the guard scan will find them in the same order if the script is reapplied.
+  add(vergeRoutes.reject, "REJECT");
   if (!us) add(vergeRoutes.fixed, "REJECT");
   add(vergeRoutes.first, "DIRECT");
   if (us) add(vergeRoutes.fixed, vergeUsGroup);
