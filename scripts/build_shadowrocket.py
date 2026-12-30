@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 import build_ai_routing as ai
+from build_clash_rule_providers import DOMESTIC
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,12 +21,22 @@ CUSTOM_RULES = ROOT / "source" / "shadowrocket-custom-rules.list"
 OUTPUT = ROOT / "shadowrocket.conf"
 BASE_MARKER = "# Base: Johnshall domestic/foreign split + ad blocking.\n"
 
+# Pin the reviewed domain layer. Do not import a whole external configuration.
+CN_RULE = (
+    "RULE-SET,https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/"
+    "f56b64c47a88e256eb7fa1c95bc1d6c0efa478b4/Rules/Shadowrocket/"
+    "GeolocationCn/GeolocationCn.list,DIRECT"
+)
+BEGIN_DOMESTIC = "# Begin shared domestic routes\n"
+END_DOMESTIC = "# End shared domestic routes\n"
+
 HEADER = r"""[General]
 bypass-system = true
 skip-proxy = 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local, captive.apple.com
 tun-excluded-routes = 10.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4
 dns-server = system
 fallback-dns-server = system
+dns-direct-fallback-proxy = false
 ipv6 = false
 prefer-ipv6 = false
 private-ip-answer = true
@@ -38,8 +49,8 @@ private-ip-answer = true
 # Region groups over nodes imported from your Shadowrocket subscription.
 # Exclude "特殊" / "限速" nodes and nodes with a [rate] multiplier of 5.0 or more from every group.
 # No commas inside the regex (e.g. {2,}): Shadowrocket splits group parameters on commas.
-US = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(美国|美國|US|USA|United States|America),url=https://www.gstatic.com/generate_204,interval=1800,timeout=5,tolerance=120
-JP = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(日本|Japan|JP),url=https://www.gstatic.com/generate_204,interval=1800,timeout=5,tolerance=120
+US = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(美国|美國|US|USA|United States|America),url=https://www.gstatic.com/generate_204,interval=300,timeout=5,tolerance=50
+JP = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(日本|Japan|JP),url=https://www.gstatic.com/generate_204,interval=300,timeout=5,tolerance=50
 """
 
 FOOTER = """[Host]
@@ -117,7 +128,7 @@ def ai_groups() -> str:
     regions, _ = ai.regional_filters()
     return (
         f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK},"
-        "interval=1800,timeout=5,tolerance=120\n\n"
+        "interval=300,timeout=5,tolerance=50\n\n"
         "# PROXY uses the server selected on Shadowrocket's home screen.\n"
         f"{ai.SELECTOR} = select,PROXY,US,JP,TW,select=0,policy-select-name=PROXY"
     )
@@ -187,6 +198,35 @@ def validate_public_rules(rules: str, source_url: str) -> None:
         raise ValueError("Unexpected syntax in a public Shadowrocket rule")
 
 
+def snapshot_upstream(rendered: str) -> str:
+    """Recover the upstream rules for offline builds and reproducibility checks."""
+    _, base = rendered.split(f"{BASE_MARKER}# Source: {DEFAULT_SOURCE_URL}\n", 1)
+    before, marker, rest = base.partition(BEGIN_DOMESTIC)
+    if marker:
+        base = before + rest.split(END_DOMESTIC, 1)[1]
+    return "[Rule]\n" + base
+
+
+def add_domestic_rules(rules: str) -> str:
+    # Leave the upstream reject list and explicit overseas routes in front of
+    # broader domestic suffixes. Only this generator may insert the remote URL.
+    local = DOMESTIC.read_text(encoding="utf-8").strip()
+    for line in local.splitlines():
+        if line and not line.startswith("#") and not re.fullmatch(
+            r"(?:DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,DIRECT|IP-CIDR,[0-9.]+/32,DIRECT,no-resolve)", line
+        ):
+            raise ValueError(f"Invalid domestic route: {line}")
+    section = (
+        BEGIN_DOMESTIC + local + "\n\n"
+        "# Domestic names before the GeoIP lookup. Specific exceptions stay above.\n"
+        "DOMAIN-SUFFIX,cn,DIRECT\n" + CN_RULE + "\n" + END_DOMESTIC
+    )
+    pos = rules.rfind("\nGEOIP,CN,DIRECT\n")
+    if pos == -1:
+        pos = rules.rindex("\nFINAL,PROXY")
+    return rules[:pos + 1] + section + rules[pos + 1:]
+
+
 def build(upstream_text: str, source_url: str) -> str:
     upstream_rules = normalize_rule_section(extract_rule_section(upstream_text))
     custom_rules = custom_rules_with_ai(CUSTOM_RULES.read_text(encoding="utf-8").strip(), upstream_rules)
@@ -194,6 +234,7 @@ def build(upstream_text: str, source_url: str) -> str:
         f"{custom_rules}\n\n{BASE_MARKER}# Source: {source_url}\n{upstream_rules}"
     )
     validate_public_rules(public_rules, source_url)
+    public_rules = add_domestic_rules(public_rules)
     return (
         HEADER.rstrip()
         + "\n\n" + ai_groups()
@@ -205,11 +246,16 @@ def build(upstream_text: str, source_url: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-url", default=DEFAULT_SOURCE_URL)
-    parser.add_argument("--source-file", type=Path)
+    inputs = parser.add_mutually_exclusive_group()
+    inputs.add_argument("--source-file", type=Path)
+    inputs.add_argument("--offline", action="store_true", help="Reuse the upstream part of shadowrocket.conf")
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
 
-    if args.source_file:
+    if args.offline:
+        upstream_text = snapshot_upstream(OUTPUT.read_text(encoding="utf-8"))
+        source_label = DEFAULT_SOURCE_URL
+    elif args.source_file:
         upstream_text = args.source_file.read_text(encoding="utf-8")
         source_label = args.source_url
     else:

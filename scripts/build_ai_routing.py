@@ -129,7 +129,7 @@ def replace_once(text: str, old: str, new: str) -> str:
 def verge_subscription_script(ai_rules: list[str]) -> str:
     grouped: dict[str, list[str]] = defaultdict(list)
     for source in DEFAULT_SOURCES:
-        parse_rules(source, grouped, keep_no_resolve=True)
+        parse_rules(source, grouped)
     fixed = [f"DOMAIN-SUFFIX,{name}" for name in VERGE_FIXED_US_DOMAINS]
     if missing := set(fixed).difference(grouped[US]):
         raise ValueError(f"Verge broker rules must use US in the shared rules: {sorted(missing)}")

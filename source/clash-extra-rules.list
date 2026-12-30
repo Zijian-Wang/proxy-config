@@ -51,3 +51,7 @@ PROCESS-NAME,logioptionsplus Helper,DIRECT
 PROCESS-NAME,logioptionsplus Helper (Renderer),DIRECT
 PROCESS-NAME,logioptionsplus Helper (Plugin),DIRECT
 PROCESS-NAME,logioptionsplus Helper (GPU),DIRECT
+
+# Native chat and meeting apps only when Mihomo has no domain (including sniffed SNI).
+# Exact main executables only. Never route all webviews or Tencent Cloud directly.
+AND,((DOMAIN-REGEX,^$),(OR,((PROCESS-NAME,WeChat),(PROCESS-NAME,Weixin),(PROCESS-NAME,WeChat.exe),(PROCESS-NAME,Weixin.exe),(PROCESS-NAME,WXWork),(PROCESS-NAME,WXWork.exe),(PROCESS-NAME,QQ),(PROCESS-NAME,QQ.exe),(PROCESS-NAME,Feishu),(PROCESS-NAME,Feishu.exe),(PROCESS-NAME,DingTalk),(PROCESS-NAME,DingTalk.exe),(PROCESS-NAME,wemeetapp),(PROCESS-NAME,wemeetapp.exe)))),DIRECT

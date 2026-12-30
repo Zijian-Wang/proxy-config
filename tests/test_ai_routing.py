@@ -44,7 +44,9 @@ def match_domain(rules: list[str], providers: dict[str, list[str]], host: str) -
             continue
         kind, key, target = fields
         if kind == "RULE-SET":
-            if any(domain_matches(*line.split(","), host) for line in providers[key]):
+            if rule == shadowrocket.CN_RULE:  # Offline tests have no remote data.
+                continue
+            if any(domain_matches(*line.split(",")[:2], host) for line in providers[key]):
                 return target
         elif domain_matches(kind, key, host):
             return target
@@ -236,7 +238,7 @@ class AIRoutingTests(unittest.TestCase):
         current = read("shadowrocket.conf")
         marker = f"{shadowrocket.BASE_MARKER}# Source: {shadowrocket.DEFAULT_SOURCE_URL}\n"
         base = current.split(marker, 1)[1]
-        upstream = "[Rule]\n" + base
+        upstream = shadowrocket.snapshot_upstream(current)
         rebuilt = shadowrocket.build(upstream, shadowrocket.DEFAULT_SOURCE_URL)
         self.assertEqual(current, rebuilt)
         self.assertEqual(rebuilt.split(marker, 1)[1], base)

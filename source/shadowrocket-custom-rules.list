@@ -49,8 +49,8 @@ DOMAIN-SUFFIX,fcount-api.app.guinfra.com,DIRECT
 DOMAIN-SUFFIX,shence-api.mumu.163.com,DIRECT
 DOMAIN-SUFFIX,adl.netease.com,DIRECT
 DOMAIN-SUFFIX,adl.easebar.com,DIRECT
-IP-CIDR,123.58.184.232/32,DIRECT
-IP-CIDR,42.186.225.155/32,DIRECT
+IP-CIDR,123.58.184.232/32,DIRECT,no-resolve
+IP-CIDR,42.186.225.155/32,DIRECT,no-resolve
 
 # Microsoft Teams Worldwide endpoints 11 and 12 (signaling and media).
 DOMAIN-SUFFIX,teams.microsoft.com,DIRECT
