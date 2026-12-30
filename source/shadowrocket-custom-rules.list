@@ -166,6 +166,7 @@ DOMAIN-SUFFIX,midjourney.com,JP
 # The Muse process rule catches app endpoints that are not in the list below.
 PROCESS-NAME,Muse,US
 DOMAIN-SUFFIX,muse.ai,US
+DOMAIN,hatch.metaaivm.com,US
 DOMAIN-SUFFIX,meta.ai,US
 DOMAIN-SUFFIX,meta.com,US
 DOMAIN-SUFFIX,facebook.com,US

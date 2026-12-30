@@ -113,6 +113,7 @@ var vergeRoutes = {
     "DOMAIN-SUFFIX,aiplatform.us.rep.googleapis.com",
     "PROCESS-NAME,Muse",
     "DOMAIN-SUFFIX,muse.ai",
+    "DOMAIN,hatch.metaaivm.com",
     "DOMAIN-SUFFIX,meta.ai",
     "DOMAIN-SUFFIX,meta.com",
     "DOMAIN-SUFFIX,facebook.com",
