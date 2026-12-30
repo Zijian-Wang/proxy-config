@@ -34,10 +34,37 @@ rule-providers:
     proxy: All-Auto
     path: ./ruleset/personal-shadowrocket-direct.yaml
     url: https://raw.githubusercontent.com/Zijian-Wang/proxy-config/refs/heads/main/clash/rules/shadowrocket-direct.yaml
+  personal-telegram-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/telegram.mrs
+    proxy: All-Auto
+    path: ./ruleset/personal-telegram-ip.mrs
+  personal-cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    proxy: All-Auto
+    path: ./ruleset/personal-cn-domain.mrs
+  personal-cn-ip:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    interval: 86400
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/cn.mrs
+    proxy: All-Auto
+    path: ./ruleset/personal-cn-ip.mrs
 
 rules:
   - 'RULE-SET,personal-shadowrocket-reject,REJECT'
   - 'RULE-SET,personal-shadowrocket-us,US-Auto'
   - 'RULE-SET,personal-shadowrocket-jp,JP-Auto'
+  - 'RULE-SET,personal-telegram-ip,All-Auto,no-resolve'
   - 'RULE-SET,personal-shadowrocket-direct,DIRECT'
+  - 'RULE-SET,personal-cn-domain,DIRECT'
+  - 'RULE-SET,personal-cn-ip,DIRECT,no-resolve'
   - 'MATCH,All-Auto'

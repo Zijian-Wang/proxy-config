@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import re
 import sys
 import time
@@ -36,7 +37,6 @@ skip-proxy = 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local, capt
 tun-excluded-routes = 10.0.0.0/8, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4
 dns-server = system
 fallback-dns-server = system
-dns-direct-fallback-proxy = false
 ipv6 = false
 prefer-ipv6 = false
 private-ip-answer = true
@@ -49,8 +49,6 @@ private-ip-answer = true
 # Region groups over nodes imported from your Shadowrocket subscription.
 # Exclude "特殊" / "限速" nodes and nodes with a [rate] multiplier of 5.0 or more from every group.
 # No commas inside the regex (e.g. {2,}): Shadowrocket splits group parameters on commas.
-US = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(美国|美國|US|USA|United States|America),url=https://www.gstatic.com/generate_204,interval=300,timeout=5,tolerance=50
-JP = url-test,policy-regex-filter=^(?!.*(?:特殊|限速|\[(?:[5-9]|\d\d+)(?:\.\d+)?\])).*(日本|Japan|JP),url=https://www.gstatic.com/generate_204,interval=300,timeout=5,tolerance=50
 """
 
 FOOTER = """[Host]
@@ -126,9 +124,13 @@ def normalize_rule_section(rule_text: str) -> str:
 
 def ai_groups() -> str:
     regions, _ = ai.regional_filters()
-    return (
-        f"TW = url-test,policy-regex-filter={regions[ai.TW]},url={ai.CHECK},"
-        "interval=300,timeout=5,tolerance=50\n\n"
+    groups = [
+        f"{name} = url-test,policy-regex-filter={regions[name]},url={ai.CHECK},"
+        "interval=300,timeout=5,tolerance=50"
+        for name in (ai.US, ai.JP, ai.TW)
+    ]
+    return "\n".join(groups) + (
+        "\n\n"
         "# PROXY uses the server selected on Shadowrocket's home screen.\n"
         f"{ai.SELECTOR} = select,PROXY,US,JP,TW,select=0,policy-select-name=PROXY"
     )
@@ -211,11 +213,22 @@ def add_domestic_rules(rules: str) -> str:
     # Leave the upstream reject list and explicit overseas routes in front of
     # broader domestic suffixes. Only this generator may insert the remote URL.
     local = DOMESTIC.read_text(encoding="utf-8").strip()
+    validate_public_rules(local + "\nFINAL,PROXY", DEFAULT_SOURCE_URL)
+    seen = set()
     for line in local.splitlines():
-        if line and not line.startswith("#") and not re.fullmatch(
-            r"(?:DOMAIN(?:-SUFFIX)?,[a-z0-9.-]+,DIRECT|IP-CIDR,[0-9.]+/32,DIRECT,no-resolve)", line
-        ):
-            raise ValueError(f"Invalid domestic route: {line}")
+        if not line or line.startswith("#"):
+            continue
+        if line in seen:
+            raise ValueError("Duplicate domestic route")
+        seen.add(line)
+        if re.fullmatch(r"DOMAIN(?:-SUFFIX)?,[a-z0-9]+(?:[.-][a-z0-9]+)+,DIRECT", line):
+            continue
+        if re.fullmatch(r"IP-CIDR,[0-9.]+/32,DIRECT,no-resolve", line):
+            ipaddress.IPv4Network(line.split(",")[1])
+            continue
+        raise ValueError("Invalid domestic route")
+    if not seen:
+        raise ValueError("Empty domestic route list")
     section = (
         BEGIN_DOMESTIC + local + "\n\n"
         "# Domestic names before the GeoIP lookup. Specific exceptions stay above.\n"

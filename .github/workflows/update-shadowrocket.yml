@@ -45,6 +45,12 @@ jobs:
           python3 -m unittest discover -s tests -v
           node --test tests/verge-subscription-overlay.test.cjs
 
+      - name: Verify pinned Shadowrocket domain source
+        run: |
+          url=$(PYTHONPATH=scripts python3 -c 'from build_shadowrocket import CN_RULE; print(CN_RULE.split(",")[1])')
+          curl -fsSL --retry 3 --max-time 60 -o "$RUNNER_TEMP/cn.list" "$url"
+          echo "6502f770c0d4098b91508e4fb81a3f9814d7777b7360495e0ca5193ee51b0ceb  $RUNNER_TEMP/cn.list" | sha256sum -c -
+
       - name: Exercise local routes on Mihomo
         run: |
           curl -fsSL --retry 3 --max-time 90 -o "$RUNNER_TEMP/mihomo.gz" \

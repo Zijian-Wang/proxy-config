@@ -19,6 +19,7 @@ import time
 RULES = Path(__file__).resolve().parents[1] / "clash" / "rules"
 LOCAL = "127.0.0.1"
 DOMAIN = "unlisted.invalid"
+WECHAT_HOST = "fixture.weixin.qq.com"
 
 
 class Probe(StreamRequestHandler):
@@ -62,7 +63,7 @@ def profile(home: Path, port: int, origin: int) -> None:
     # Omit normal LAN exceptions so the process rule must decide the IP case.
     config = {
         "port": port, "allow-lan": False, "mode": "rule", "find-process-mode": "strict",
-        "hosts": {DOMAIN: LOCAL},
+        "hosts": {DOMAIN: LOCAL, WECHAT_HOST: LOCAL},
         "proxies": [{"name": "fallback", "type": "http", "server": LOCAL, "port": origin}],
         "rule-providers": providers,
         "rules": ["RULE-SET,shadowrocket-direct,DIRECT", "MATCH,fallback"],
@@ -70,11 +71,41 @@ def profile(home: Path, port: int, origin: int) -> None:
     (home / "config.yaml").write_text(json.dumps(config))
 
 
+def check_template(core: Path, home: Path, origin: int) -> None:
+    """Parse the actual groups and rules without requesting any live subscription."""
+    template = json.loads((RULES.parent / "flclash-custom-profile.template.yaml").read_text())
+    template["proxy-providers"]["Mielink"] = {
+        "type": "inline", "payload": [
+            {"name": name, "type": "http", "server": LOCAL, "port": origin}
+            for name in ("US01", "JP01", "TW01")
+        ],
+    }
+    for group in template["proxy-groups"]:
+        if "url" in group:
+            group["url"] = f"http://{LOCAL}:{origin}/check"
+    for name, provider in template["rule-providers"].items():
+        if name.startswith("personal-"):
+            filename = Path(provider["url"]).name
+            template["rule-providers"][name] = {
+                "type": "file", "behavior": "classical", "path": filename,
+            }
+        else:
+            kind = provider["behavior"]
+            value = "192.0.2.0/24" if kind == "ipcidr" else name + ".invalid"
+            template["rule-providers"][name] = {
+                "type": "inline", "behavior": kind, "payload": [value],
+            }
+    candidate = home / "flclash.yaml"
+    candidate.write_text(json.dumps(template))
+    subprocess.run([core, "-t", "-d", home, "-f", candidate], timeout=15, check=True)
+
+
 def check(core: Path, home: Path, origin: int) -> None:
     with socket.socket() as sock:
         sock.bind((LOCAL, 0))
         port = sock.getsockname()[1]
     profile(home, port, origin)
+    check_template(core, home, origin)
 
     # Linux resolves /proc/<pid>/exe, so changing argv[0] alone isn't enough.
     wechat = shutil.copy(sys.executable, home / "WeChat")
@@ -100,6 +131,7 @@ def check(core: Path, home: Path, origin: int) -> None:
                 (wechat, LOCAL, "direct"),
                 (sys.executable, LOCAL, "fallback"),
                 (wechat, DOMAIN, "fallback"),
+                (sys.executable, WECHAT_HOST, "direct"),
             ]:
                 result = subprocess.check_output(
                     [exe, "-B", "-S", __file__, "--client", str(port), host, str(origin)],

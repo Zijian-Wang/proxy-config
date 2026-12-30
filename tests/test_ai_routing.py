@@ -113,6 +113,14 @@ class AIRoutingTests(unittest.TestCase):
             "🇯🇵 Example": ai.JP,
             "台灣 01": ai.TW,
             "美國 01": ai.US,
+            "JP01": ai.JP,
+            "US01": ai.US,
+            "TW_02": ai.TW,
+            "AUS Sydney": None,
+            "RUS - Moscow": None,
+            "澳大利亚 PLUS": None,
+            "美国 [x10]": None,
+            "日本 [5倍]": None,
             "Japan / US": None,
             "US via Hong Kong": None,
             "Singapore SG": None,
@@ -152,6 +160,7 @@ class AIRoutingTests(unittest.TestCase):
             for policy in ("reject", "us", "jp", "direct")
         }
         providers["personal-ai-platform"] = yaml_rules(read("clash/rules/ai-platform.yaml"))
+        providers["personal-cn-domain"] = ["DOMAIN-SUFFIX,cn", "DOMAIN-SUFFIX,local-test.invalid"]
         gemini_hosts = (
             "gemini.google.com",
             "robinfrontend-pa.googleapis.com",
@@ -207,6 +216,9 @@ class AIRoutingTests(unittest.TestCase):
             "maxon.net": "All-Auto",
             "id.maxon.net": "All-Auto",
             "fallback.example": "All-Auto",
+            "regional.local-test.invalid": "DIRECT",
+            "mp.weixin.qq.com": "DIRECT",
+            "api.bilibili.com": "DIRECT",
         }
         for domain, policy in controls.items():
             with self.subTest(domain=domain):

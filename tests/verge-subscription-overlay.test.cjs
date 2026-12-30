@@ -102,7 +102,18 @@ test("overlays only approved matchers and preserves native groups, providers and
   assert.ok(config.rules.includes("IP-CIDR,52.112.0.0/14,DIRECT,no-resolve"));
   assert.ok(config.rules.includes("PROCESS-NAME,ToDesk.exe,DIRECT"));
 
+  const processRules = config.rules.filter((rule) => rule.startsWith("AND,"));
+  assert.equal(processRules.length, 1);
+  assert.ok(processRules[0].startsWith("AND,((DOMAIN-REGEX,^$),(OR,((PROCESS-NAME,WeChat),"));
+  assert.ok(processRules[0].endsWith(")))),DIRECT"));
+  assert.ok(config.rules.includes("IP-CIDR,101.32.104.4/32,DIRECT,no-resolve"));
+
   const routes = {
+    "mp.weixin.qq.com": "DIRECT",
+    "open.feishu.cn": "DIRECT",
+    "api.bilibili.com": "DIRECT",
+    "api.xiaohongshu.com": "DIRECT",
+    "mp.weixin.qq.com.invalid": "Default",
     "filecdn.minimax.chat": "DIRECT",
     "nested.filecdn.minimax.chat": "International",
     "other.minimax.chat": "International",

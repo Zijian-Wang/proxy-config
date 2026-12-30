@@ -39,9 +39,9 @@ OTHER_REGIONS = (
     r"|\b(?:North|South|Central|Latin)\s+America\b"
 )
 REGION_NAMES = {
-    JP: r"🇯🇵|日本|\b(?:JP|Japan)\b",
-    TW: r"🇹🇼|台[灣湾]|臺灣|\b(?:TW|Taiwan)\b",
-    US: r"🇺🇸|美[國国]|\b(?:US|USA|United States)\b",
+    JP: r"🇯🇵|日本|\b(?:JP|Japan)(?:\b|[0-9_])",
+    TW: r"🇹🇼|台[灣湾]|臺灣|\b(?:TW|Taiwan)(?:\b|[0-9_])",
+    US: r"🇺🇸|美[國国]|\b(?:US|USA|United States)(?:\b|[0-9_])",
 }
 
 
