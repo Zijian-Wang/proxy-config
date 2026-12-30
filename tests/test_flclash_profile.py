@@ -57,6 +57,7 @@ class FlClashProfileTests(unittest.TestCase):
             "RULE-SET,personal-shadowrocket-us,US-Auto",
             "RULE-SET,personal-shadowrocket-jp,JP-Auto",
             "RULE-SET,apple-tvplus-domain,US-Auto",
+            "RULE-SET,telegram-ip,Proxy,no-resolve",
             "RULE-SET,personal-shadowrocket-direct,DIRECT",
             "RULE-SET,apple-domain,DIRECT",
             "RULE-SET,category-game-platforms-download-domain,DIRECT",
@@ -66,7 +67,6 @@ class FlClashProfileTests(unittest.TestCase):
             "DOMAIN-SUFFIX,copilot.com,AI Platform",
             "RULE-SET,microsoft-domain,DIRECT",
             "RULE-SET,telegram-domain,Proxy",
-            "RULE-SET,telegram-ip,Proxy,no-resolve",
             "RULE-SET,cn-domain,DIRECT", "RULE-SET,cn-ip,DIRECT,no-resolve", "MATCH,Proxy",
         ])
         for rule in rules[-14:-3]:

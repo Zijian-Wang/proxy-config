@@ -8,6 +8,69 @@
 Shadowrocket uses your custom rules first, then a domestic/foreign split with
 ad blocking from Johnshall's `sr_cnip_ad.conf`.
 
+## Domestic routing and connections without a hostname
+
+Both generators read [the shared domestic list](source/domestic-direct.list).
+It covers chat, meeting apps, document sharing, media, payments, travel, market
+data, banks, telecom, design tools and developer services. The nine WeChat
+IPv4 hosts are the overlap of [ACL4SSR](https://github.com/ACL4SSR/ACL4SSR/blob/master/Clash/Ruleset/Wechat.list)
+and [RuleGo](https://github.com/ConnersHua/RuleGo/blob/master/Surge/Ruleset/Extra/WeChat.list)
+in December 2026. They are community observations. Each `/32` applies to any
+app connecting to that address. Recheck ownership before expanding the list.
+`no-resolve` keeps these IP checks from requesting DNS just to match a rule.
+
+- **Shadowrocket** keeps personal exceptions and the explicit proxy and ad
+  rules from [Johnshall](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever).
+  Its allowlist variants send unlisted destinations through the proxy. The
+  banlist variants default to direct. This profile keeps the `sr_cnip_ad`
+  split and inserts the shared list, `.cn`, and a pinned
+  [GeolocationCn list](https://github.com/SynlenceLab/SynlenceRule/blob/f56b64c47a88e256eb7fa1c95bc1d6c0efa478b4/Rules/Shadowrocket/GeolocationCn/GeolocationCn.list)
+  before `GEOIP,CN,DIRECT` and `FINAL,PROXY`. The external list contains
+  8,177 domain entries and three URL expressions. The client downloads it
+  separately. Check its resource status after updating the config. To update
+  the pin, review the new list and update its checksum in the workflow.
+  The local list and GeoIP remain in the config. Earlier upstream IP rules may
+  still request DNS. System DNS, LAN routes and the home-screen selection stay
+  unchanged. The three automatic region groups use a 300-second test interval.
+- **FlClash** checks advertising and personal exceptions before the general
+  domestic lists. A special rule in the DIRECT provider requires an empty
+  hostname and an exact chat or meeting process name. The process check needs
+  a desktop core with process lookup enabled. A known hostname, including one
+  learned by sniffing, still follows the domain rules. Telegram IPs take priority.
+  The profile and the full Verge Merge variants check MetaCubeX China domains
+  and China IPs before the existing proxy fallback. Subscription overlays
+  keep their original provider and fallback logic.
+- **Unknown numeric IPs** on iOS or a router cannot reliably be attributed
+  to an application. The address rules and GeoIP still apply. A missing
+  hostname alone never grants direct access to all apps.
+
+### Verifying a change
+
+Refresh the Shadowrocket **configuration** and select Config routing. In
+FlClash refresh the personal DIRECT resource, then reimport the private
+profile for the updated rule order, process mode and health checks. Leave
+Mielink as the only node source. Check **new** connections after reopening
+WeChat. Compare message delivery, image loading and a voice call on the same
+Wi-Fi and cellular connections. Check the matched rule, destination, process
+and outbound. Keep tokens, full subscription URLs and account data private.
+A DIRECT match with continuing delays needs a separate DNS/network check.
+
+Run `python3 scripts/benchmark_suffix_rules.py` for a reproducible Python
+domain-suffix model using the inline domain suffixes. In one run with 1,000
+hits and 1,000 misses, increasing the index from 1,000 to 61,762 suffixes
+changed median lookup time from 375 to 470 ns, build time from 0.48 to
+49.34 ms and traced allocations from 0.30 to 18.77 MiB. This measures a
+reversed-label trie only. It excludes network, DNS, regular expressions,
+GeoIP, external downloads and client-specific optimizations. Shadowrocket
+[development notes](https://t.me/s/ShadowrocketNews?before=1224) mention a
+domain rule trie. Actual import time, memory pressure, latency and battery
+use require measurements on a device.
+
+PR checks rebuild the config offline, verify the pinned remote source, parse
+the FlClash template with fixture providers, and exercise real Mihomo
+routing on loopback with synthetic processes. To repeat the core check on
+Linux, run `python3 scripts/check_mihomo.py /path/to/mihomo`.
+
 ## Routing Notes
 
 - Apple TV-specific hosts use US nodes. Shared iTunes hosts, including
@@ -84,11 +147,11 @@ NAS and Verge configurations unchanged.
 2. In FlClash **Profiles → Add → Custom → Import → File**, choose the private
    file. Name the custom profile **Proxy Config** and keep the imported URL
    source named **Mielink**. Native import creates both the node source and the
-   eight independent rule resources. Delete the temporary private file after
+   17 independent rule resources. Delete the temporary private file after
    import. Select Proxy Config; do not select the Mielink profile to route traffic.
 3. Check Mielink's automatic refresh interval (24 hours) and refresh it once.
-   Verify Proxy Config still shows eight groups and 39 routing rules. Its rules
-   do not change when the source nodes refresh. The four personal rule-provider
+   Verify Proxy Config still shows seven groups and 40 routing rules. Its rules
+   do not change when the source nodes refresh. The five personal rule-provider
    URLs reference this repository's generated rule sets; update those resources
    through FlClash's normal resource sync. Check update settings after import.
    Shared custom domains still come from `source/*.list`, not from this template.
@@ -172,9 +235,8 @@ only if returning to that compatibility setup.
 For the legacy full-routing setup, install these two enhancements together:
 
 1. **Merge** (`clash-remote-merge.yaml`) replaces the subscription's entire
-   `rules` list while keeping its nodes and groups. It checks the US, JP,
-   and DIRECT rule sets in that order, then sends unmatched traffic to
-   `MATCH,All-Auto`.
+   `rules` list while keeping its nodes and groups. It checks personal and Telegram IP
+   exceptions, then domestic domains and IPs before `MATCH,All-Auto`.
 2. **Groups** (`clash-remote-groups.yaml`) adds `US-Auto`, `JP-Auto`, and
    `All-Auto` as `url-test` groups. `All-Auto` measures the subscription's
    nodes across all regions and is also used to download the rule sets.
@@ -201,7 +263,8 @@ rules map only the routing intent:
 ### Auto-updating rules
 
 Mihomo refreshes the configured remote rule sets under `clash/rules/` every day.
-Edit `source/shadowrocket-custom-rules.list` for shared rules or
+Edit `source/domestic-direct.list` for domestic services,
+`source/shadowrocket-custom-rules.list` for other shared rules or
 `source/clash-extra-rules.list` for Clash-only rules. The GitHub workflow
 runs `scripts/build_clash_rule_providers.py` and `scripts/build_ai_routing.py`.
 To update the Windows overlay, paste the regenerated script and reactivate the
@@ -354,6 +417,8 @@ Build and test the Clash files locally with Python 3.10 or later and Node.js
 18 or later.
 
 ```sh
+python3 scripts/build_shadowrocket.py --offline
+python3 scripts/build_clash_rule_providers.py
 python3 scripts/build_ai_routing.py
 python3 -m unittest discover -s tests -v
 node --test tests/verge-subscription-overlay.test.cjs

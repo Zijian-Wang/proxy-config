@@ -9,6 +9,7 @@ on:
     paths:
       - source/shadowrocket-custom-rules.list
       - source/clash-extra-rules.list
+      - source/domestic-direct.list
       - source/ai-platform.list
       - scripts/build_shadowrocket.py
       - scripts/build_ai_routing.py
@@ -35,13 +36,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check generated Clash routing and run tests
+      - name: Check generated routing and run tests
         run: |
+          python3 scripts/build_shadowrocket.py --offline
           python3 scripts/build_clash_rule_providers.py
           python3 scripts/build_ai_routing.py
           git diff --exit-code
           python3 -m unittest discover -s tests -v
           node --test tests/verge-subscription-overlay.test.cjs
+
+      - name: Verify pinned Shadowrocket domain source
+        run: |
+          url=$(PYTHONPATH=scripts python3 -c 'from build_shadowrocket import CN_RULE; print(CN_RULE.split(",")[1])')
+          curl -fsSL --retry 3 --max-time 60 -o "$RUNNER_TEMP/cn.list" "$url"
+          echo "6502f770c0d4098b91508e4fb81a3f9814d7777b7360495e0ca5193ee51b0ceb  $RUNNER_TEMP/cn.list" | sha256sum -c -
+
+      - name: Exercise local routes on Mihomo
+        run: |
+          curl -fsSL --retry 3 --max-time 90 -o "$RUNNER_TEMP/mihomo.gz" \
+            https://github.com/MetaCubeX/mihomo/releases/download/v1.19.36/mihomo-linux-amd64-compatible-v1.19.36.gz
+          echo "fd5dffb1d8b3a9428fc63b42dc31c7620165cb46a76e0fe313eb1d41ef4d0f69  $RUNNER_TEMP/mihomo.gz" | sha256sum -c -
+          gzip -d "$RUNNER_TEMP/mihomo.gz"
+          chmod +x "$RUNNER_TEMP/mihomo"
+          python3 scripts/check_mihomo.py "$RUNNER_TEMP/mihomo"
 
   update:
     if: github.event_name != 'pull_request'
@@ -60,6 +77,8 @@ jobs:
           python3 scripts/build_shadowrocket.py
           python3 scripts/build_clash_rule_providers.py
           python3 scripts/build_ai_routing.py
+          python3 -m unittest discover -s tests -v
+          node --test tests/verge-subscription-overlay.test.cjs
           raw_url="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/refs/heads/${GITHUB_REF_NAME}/shadowrocket.conf"
           python3 scripts/update_qr.py --url "$raw_url"
 

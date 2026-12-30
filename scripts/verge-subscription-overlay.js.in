@@ -20,6 +20,7 @@ function vergeFields(rule) {
 function vergeMatcher(fields) {
   var kind = fields[0];
   var value = fields[1] || "";
+  if (kind === "AND") return fields.slice(0, -1).join(",");
   if (/^(DOMAIN(?:-SUFFIX|-KEYWORD)?|PROCESS-NAME|IP-CIDR6?)$/.test(kind)) {
     return [kind, value.toLowerCase()].concat(fields.slice(3)).join(",");
   }
@@ -84,7 +85,9 @@ function main(config) {
   function add(matchers, target) {
     matchers.forEach(function (matcher) {
       var fields = vergeFields(matcher);
-      fields.splice(2, 0, target);
+      // Logical matchers contain nested commas and always put the outbound last.
+      if (fields[0] === "AND") fields.push(target);
+      else fields.splice(2, 0, target);
       var key = vergeMatcher(fields);
       if (key === undefined) {
         vergeWarn("Skipped an unsupported personal matcher.");
