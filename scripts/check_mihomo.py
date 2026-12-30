@@ -96,7 +96,8 @@ def check_template(core: Path, home: Path, origin: int) -> None:
                 "type": "inline", "behavior": kind, "payload": [value],
             }
     candidate = home / "flclash.yaml"
-    candidate.write_text(json.dumps(template))
+    # Preserve emoji as UTF-8 like the real file. YAML disallows JSON surrogate pairs.
+    candidate.write_text(json.dumps(template, ensure_ascii=False), encoding="utf-8")
     subprocess.run([core, "-t", "-d", home, "-f", candidate], timeout=15, check=True)
 
 
