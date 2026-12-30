@@ -120,7 +120,11 @@ Linux, run `python3 scripts/check_mihomo.py /path/to/mihomo`.
 - Meta products (Muse/Meta AI, Facebook, Instagram, WhatsApp, Messenger,
   Threads, Quest) use the shared `US` policy. The macOS Muse app also gets a
   `PROCESS-NAME,Muse` fallback, so endpoints outside the listed domains still
-  take the US route.
+  take the US route when no earlier rule wins. Browsers also match the exact
+  observed host `hatch.metaaivm.com` alongside the `muse.ai` suffix. Other
+  `metaaivm.com` hosts keep their prior routing. This aligns the region,
+  without pinning an IP or proving why a ZIP transfer stalled. See the
+  [Muse comparison plan](#muse-comparison-plan).
 - DeepSeek (official site/web app, platform, API, API docs, CDN, downloads,
   status) and the DeepSeek Harness desktop app (API, login, update feed, and
   telemetry on `deepseeksvc.com`) use `DIRECT` in both clients.
@@ -426,3 +430,47 @@ node --test tests/verge-subscription-overlay.test.cjs
 
 The legacy opt-in Clash files reference the AI provider on `main`. The
 Windows overlay bundles its personal rules in the script.
+
+## Muse comparison plan
+
+FlClash checks guards (including ad and LAN rules) and AI Platform before
+the shared US provider, which precedes the Proxy fallback. A matching Muse
+process can already take the US route there even without a hostname. A
+browser needs a visible matching host. Shadowrocket uses US, the Clash
+merge profiles and Windows overlay use US-Auto, and personal JS overrides
+use Personal-US. The overlay preserves native guards. Consumers of the
+shared provider, including NAS configurations, can pick up the change on
+refresh after merge. Embedded rules require a refreshed profile or script.
+
+Keep the existing US group for now. Changing Proxy or AI Platform would
+couple Muse to unrelated choices and could change its current region.
+Automatic tests may move new connections between nodes mid-session.
+If independent region selection or pinning is needed, trial a local selector
+for the Muse process and both host rules together, after guards and before
+the shared US rule. Offer regional groups and individual nodes. A fixed
+node still may use multiple public IPs.
+
+Only after explicit approval, use isolated copies with local rule snapshots
+and save the original profile and selections first. Keep the client, network,
+node pool and authorized test object constant.
+
+1. Alternate baseline and candidate in fresh sessions, twice each per client.
+   Within each session start at the page and initiate a fresh transfer.
+   Check browser and app separately. Correlate timestamps, process, host,
+   matched rule, full group chain and final node for page, redirects and
+   transfer at start, retries and end. Check whether the baseline actually
+   splits. If nodes drift, repeat with one fixed US node for Muse only.
+2. Prefer destination-side source IP and country observations for each host
+   if available. Otherwise compare an approved IP echo through each actual
+   node before and after. This is a proxy measurement only. Record equality
+   and country, never raw IPs or request details. Mark unknowns explicitly.
+3. Inspect status per hop (including 200, 206, 403 and 429), range continuity,
+   time to first byte, bytes per elapsed second and completion. Compare final
+   size to the expected total, test ZIP CRC and compare a trusted checksum
+   if available. Keep only sanitized metrics locally. Never export HAR,
+   credentials, signed links or samples.
+4. Stop on unexpected routes, unrelated changes, auth errors, throttling,
+   stalls or corrupt output. Restore the saved profile, providers and choices
+   after testing, reconnect test sessions and verify baseline matches. If
+   consistent exits still fail, investigate expiry, range handling and CDN
+   performance before expanding coverage. A single success cannot prove cause.

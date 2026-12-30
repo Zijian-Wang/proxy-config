@@ -5,10 +5,32 @@ import re
 import unittest
 from pathlib import Path
 
+from test_ai_routing import match_domain, read, shadowrocket, yaml_rules
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class FlClashProfileTests(unittest.TestCase):
+    def test_muse_browser_hosts_and_app_rule(self) -> None:
+        # Keep the template order. Only personal providers are available offline.
+        providers = {
+            name: yaml_rules(read("clash/rules/" + provider["url"].split("/")[-1]))
+            if name.startswith("personal-") else []
+            for name, provider in self.config["rule-providers"].items()
+        }
+        shadow = shadowrocket.extract_rule_section(read("shadowrocket.conf")).splitlines()
+        self.assertIn("PROCESS-NAME,Muse,US", shadow)
+        self.assertIn("PROCESS-NAME,Muse", providers["personal-shadowrocket-us"])
+        for host in ("muse.ai", "www.muse.ai", "hatch.metaaivm.com", "facebook.com"):
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(self.config["rules"], providers, host), "US-Auto")
+                self.assertEqual(match_domain(shadow, {}, host), "US")
+        for host in ("metaaivm.com", "other.metaaivm.com", "sub.hatch.metaaivm.com",
+                     "hatch.metaaivm.com.invalid"):
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(self.config["rules"], providers, host), "Proxy")
+                self.assertEqual(match_domain(shadow, {}, host), "PROXY")
+
     def setUp(self) -> None:
         self.config = json.loads((ROOT / "clash/flclash-custom-profile.template.yaml").read_text())
 

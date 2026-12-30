@@ -101,6 +101,10 @@ test("overlays only approved matchers and preserves native groups, providers and
   assert.equal(config.rules.at(-1), "MATCH,Default");
   assert.ok(config.rules.includes("IP-CIDR,52.112.0.0/14,DIRECT,no-resolve"));
   assert.ok(config.rules.includes("PROCESS-NAME,ToDesk.exe,DIRECT"));
+  assert.ok(config.rules.includes("PROCESS-NAME,Muse,US-Auto"));
+  assert.equal(policy(config, "muse.ai"), us);
+  assert.equal(policy(config, "hatch.metaaivm.com"), us);
+  assert.equal(policy(config, "other.metaaivm.com"), "Default");
 
   const processRules = config.rules.filter((rule) => rule.startsWith("AND,"));
   assert.equal(processRules.length, 1);
