@@ -44,6 +44,24 @@ app connecting to that address. Recheck ownership before expanding the list.
   to an application. The address rules and GeoIP still apply. A missing
   hostname alone never grants direct access to all apps.
 
+### NVIDIA driver delivery
+
+The personal DIRECT provider routes `download.nvidia.com` (including the
+China and international driver CDNs), and the exact observed metadata/update
+hosts `gfwsl.geforce.com` and `www.hqdvdrup02.nvidia.com` directly. Other NVIDIA
+domains, telemetry, and game traffic retain existing policies. This avoids a
+generic foreign classification sending driver delivery via overseas nodes;
+it does not prove that proxy routing caused either the application download
+error or game crash. Package HEAD requests had already returned HTTP 200 via
+the proxy.
+
+For a Windows FlClash client, refresh the personal DIRECT resource in the
+custom **Proxy Config** profile, select that profile in Rule mode (not the
+Mielink node-source profile), and check new requests for the three matchers
+show DIRECT. Test the signed driver download separately from the app update.
+If direct routing fails, revert the profile or rule set; do not disable
+security software or change other routes. No driver installation is implied.
+
 ### Verifying a change
 
 Refresh the Shadowrocket **configuration** and select Config routing. In
