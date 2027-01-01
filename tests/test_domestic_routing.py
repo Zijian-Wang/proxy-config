@@ -51,6 +51,24 @@ class DomesticRoutingTests(unittest.TestCase):
         self.assertEqual(match_domain(rules, {}, "ads.weixin.qq.com"), "REJECT")
         self.assertEqual(match_domain(rules, {}, "service.abroad.cn"), "PROXY")
 
+    def test_nvidia_driver_scope(self):
+        fallback_hosts = ("nvidia.com", "www.nvidia.com", "api.nvidia.com",
+                          "geforce.com", "www.geforce.com", "sub.gfwsl.geforce.com",
+                          "sub.www.hqdvdrup02.nvidia.com", "download.nvidia.com.invalid")
+        direct_hosts = ("download.nvidia.com", "cn.download.nvidia.com",
+                        "international-gfe.download.nvidia.com", "gfwsl.geforce.com",
+                        "www.hqdvdrup02.nvidia.com")
+        for host in direct_hosts:
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(self.shadow, {}, host), "DIRECT")
+        for host in fallback_hosts:
+            with self.subTest(host=host):
+                # Upstream/base lists may already classify some hosts, but the
+                # newly added DIRECT provider must not claim unrelated services.
+                self.assertEqual(match_domain(
+                    ["RULE-SET,driver-direct,DIRECT", "MATCH,Proxy"],
+                    {"driver-direct": self.direct}, host), "Proxy")
+
     def test_wechat_addresses_are_host_routes_only(self):
         networks = []
         for row in legacy.DOMESTIC.read_text().splitlines():

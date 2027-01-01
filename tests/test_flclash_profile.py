@@ -31,6 +31,21 @@ class FlClashProfileTests(unittest.TestCase):
                 self.assertEqual(match_domain(self.config["rules"], providers, host), "Proxy")
                 self.assertEqual(match_domain(shadow, {}, host), "PROXY")
 
+    def test_nvidia_driver_delivery(self) -> None:
+        providers = {
+            name: yaml_rules(read("clash/rules/" + provider["url"].split("/")[-1]))
+            if name.startswith("personal-") else []
+            for name, provider in self.config["rule-providers"].items()
+        }
+        for host in ("cn.download.nvidia.com", "international-gfe.download.nvidia.com",
+                     "gfwsl.geforce.com", "www.hqdvdrup02.nvidia.com"):
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(self.config["rules"], providers, host), "DIRECT")
+        for host in ("api.nvidia.com", "www.geforce.com", "sub.gfwsl.geforce.com",
+                     "download.nvidia.com.invalid"):
+            with self.subTest(host=host):
+                self.assertEqual(match_domain(self.config["rules"], providers, host), "Proxy")
+
     def setUp(self) -> None:
         self.config = json.loads((ROOT / "clash/flclash-custom-profile.template.yaml").read_text())
 
