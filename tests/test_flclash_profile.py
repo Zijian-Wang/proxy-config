@@ -60,12 +60,26 @@ class FlClashProfileTests(unittest.TestCase):
 
     def test_groups_default_and_filter(self) -> None:
         groups = {g["name"]: g for g in self.config["proxy-groups"]}
-        self.assertEqual(len(groups), 7)
-        self.assertEqual(groups["AI Platform"]["proxies"][0], "US-Auto")
+        self.assertEqual(list(groups), ["AI Platform", "Proxy", "US-Auto",
+                                        "JP-Auto", "TW-Auto", "All-Auto"])
+        self.assertEqual(len(self.config["proxy-groups"]), 6)
+        self.assertEqual(groups["AI Platform"]["proxies"],
+                         ["US-Auto", "JP-Auto", "TW-Auto"])
+        self.assertEqual(groups["Proxy"]["proxies"],
+                         ["All-Auto", "US-Auto", "JP-Auto", "TW-Auto"])
         self.assertEqual(groups["AI Platform"]["default-selected"], "US-Auto")
         self.assertEqual(groups["Proxy"]["default-selected"], "All-Auto")
         self.assertNotIn("OneDrive", groups)
+        self.assertNotIn("JP-TW-US-Auto", json.dumps(self.config))
+        for rule in self.config["rules"]:
+            fields = rule.split(",")
+            target = fields[1] if fields[0] == "MATCH" else fields[2]
+            self.assertIn(target, {*groups, "DIRECT", "REJECT"})
         for group in groups.values():
+            for choice in group.get("proxies", []):
+                self.assertIn(choice, groups)
+            if "default-selected" in group:
+                self.assertIn(group["default-selected"], group["proxies"])
             self.assertEqual(group["empty-fallback"], "REJECT")
             if group["type"] == "url-test":
                 self.assertEqual(group["use"], ["Mielink"])

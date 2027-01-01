@@ -172,13 +172,14 @@ NAS and Verge configurations unchanged.
    17 independent rule resources. Delete the temporary private file after
    import. Select Proxy Config; do not select the Mielink profile to route traffic.
 3. Check Mielink's automatic refresh interval (24 hours) and refresh it once.
-   Verify Proxy Config still shows seven groups and 40 routing rules. Its rules
+   Verify Proxy Config shows six groups and 40 routing rules. Its rules
    do not change when the source nodes refresh. The five personal rule-provider
    URLs reference this repository's generated rule sets; update those resources
    through FlClash's normal resource sync. Check update settings after import.
    Shared custom domains still come from `source/*.list`, not from this template.
 4. Verify the selected **AI Platform → US-Auto**, group filters and `REJECT`
-   fallback. The normal route falls back to the `Proxy` selector. LAN/Tailscale
+   fallback. AI Platform offers US-Auto, JP-Auto and TW-Auto only.
+   The normal route falls back to the `Proxy` selector. LAN/Tailscale
    domain and IP rules are first, followed by explicit reject/direct exceptions,
    the personal AI/US/JP/DIRECT rule sets, China rule sets, and `MATCH,Proxy`.
    DNS, TUN, system proxy and listeners remain controlled by the app; the
@@ -190,6 +191,19 @@ NAS and Verge configurations unchanged.
    (REJECT). Test a disposable excluded-node group: it must choose REJECT and
    never DIRECT. Restore the custom profile after that test. Check live LAN and
    remote access before enabling any system-wide routing; never run two TUNs.
+
+**Migrating an existing seven-group standalone profile:** The combined
+`JP-TW-US-Auto` group and its AI Platform selector choice have been removed.
+Refreshing rule providers cannot change group structure. Before replacing
+the active profile, keep a private recoverable export/backup of the old
+custom profile and existing Mielink node source; note the current selector
+choices. Reimport the updated template using the existing private Mielink
+URL, then verify six groups, 40 rules, AI Platform → US-Auto (or the same
+previously chosen individual region), and Proxy's existing selection.
+If the combined choice was previously selected, select US-Auto explicitly.
+Verify actual routes before switching the running client and retain the old
+profile for rollback. Keep subscription files private; preserve all app-level
+network settings. Compatibility Verge/Clash App profiles are unchanged.
 
 Earlier validation of the 29-rule template on FlClash 0.9.7: Windows imported 67 nodes, seven groups, 29 rules,
 with tested US and DIRECT routes; macOS imported the same counts, refreshed
